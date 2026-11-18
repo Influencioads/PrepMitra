@@ -3,7 +3,8 @@
 Makes sure the NEET (UG) exam exists (category "medical"), adds the bank's NMC-syllabus topics to each of the four
 sections, activates a blueprint built from the official pattern (docs/neet-bank/exam_patterns.json: 4 x 45 questions,
 +4/-1, 180 minutes) whose sections draw only on those topics, and stores every bank question keyed by its bank ID so
-a re-run updates instead of duplicating. Re-running never undoes an admin's approve/reject.
+a re-run updates instead of duplicating. Re-running never undoes an admin's approve/reject; a re-run with
+--status verified promotes questions that are still draft.
 
     python -m app.services.neet_import                       # import as draft (not served until approved)
     python -m app.services.neet_import --status verified     # serve in mock tests now (local dev)
@@ -120,7 +121,9 @@ def run(db: Session, bank: Path, status: str, publish: bool, dry_run: bool) -> d
             db.add(Question(exam_id=exam.id, **fields))
             report["questions"]["added"] += 1
         else:
-            fields.pop("status")  # never undo an admin's approve/quarantine/reject on re-import
+            # never undo an admin's approve/quarantine/reject on re-import; only promote untouched drafts on request
+            if not (fields["status"] == "verified" and row.status == "draft"):
+                fields.pop("status")
             for k, v in fields.items():
                 setattr(row, k, v)
             report["questions"]["updated"] += 1

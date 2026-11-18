@@ -40,6 +40,19 @@ def test_neet_import_builds_official_pattern_and_is_idempotent(db):
     db.refresh(exam)
     assert sample.status == "verified" and exam.status == "published"
 
+    # --status verified on a re-run promotes the remaining drafts but leaves an admin's rejection alone,
+    # and the published exam can then build a full 180-question paper from the bank alone
+    rejected = next(r for r in rows if r is not sample)
+    rejected.status = "rejected"
+    db.commit()
+    neet_import.run(db, neet_import.DEFAULT_BANK, "verified", publish=True, dry_run=False)
+    db.refresh(rejected)
+    assert rejected.status == "rejected"
+    assert {r.status for r in rows if r is not rejected} == {"verified"}
+    from app.services.papers import assemble_paper
+    paper = assemble_paper(db, exam, allow_generate=False, seed=1)
+    assert len(paper.items) == 180
+
 
 def test_medical_category_is_listed(client, catalog_seeded):
     body = client.get("/v1/exams").json()
