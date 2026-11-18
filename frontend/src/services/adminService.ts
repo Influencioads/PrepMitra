@@ -10,10 +10,11 @@
  * roles, lessons, languages, team, settings) stay on demo data on this device.
  */
 import type {
-  AdminGlossaryInput, AdminLessonInput, AdminModule, AdminQuestionInput, AdminRoleInput, AdminUserStatus, FeatureFlags,
-  InterviewerPromptConfig, LanguageCode, LanguageConfig, PlanConfig, PlanId, PublishStatus, QuestionStatusAdmin,
+  AdminGlossaryInput, AdminLessonInput, AdminModule, AdminQuestion, AdminQuestionInput, AdminRoleInput, AdminUserStatus,
+  FeatureFlags, InterviewerPromptConfig, LanguageCode, LanguageConfig, PlanConfig, PlanId, PublishStatus,
+  QuestionStatusAdmin,
 } from '@prepmitra/shared';
-import { API_ENDPOINTS, toAdminOrder, toAdminQuestion, toAdminUser, toReviewItem } from '@prepmitra/shared';
+import { API_ENDPOINTS, subjectFromSection, toAdminOrder, toAdminQuestion, toAdminUser, toReviewItem } from '@prepmitra/shared';
 import type { Json } from '@prepmitra/shared';
 import {
   useAdminStore, type AdminData, type ExamDraft, type ReviewFix, type ReviewOutcome, type TeamMemberInput,
@@ -46,7 +47,8 @@ const LIVE_SLICES: Partial<Record<keyof AdminData, () => Promise<Partial<AdminDa
     const items: Json[] = (await admin('users', { limit: 200 })).items;
     // The list has no balances; load details (credits) for the most recent users.
     const details = await Promise.all(items.slice(0, 50).map((u) => admin(`users/${u.id}`).catch(() => u)));
-    return { users: items.map((u, i) => toAdminUser({ ...u, credits: details[i]?.credits })) };
+    // The detail's `credits` is a balance object ({ total, next_expiry, grants }); the list shows the total.
+    return { users: items.map((u, i) => toAdminUser({ ...u, credits: details[i]?.credits?.total ?? 0 })) };
   },
   orders: async () => {
     const names = new Map(useAdminStore.getState().users.map((u) => [u.id, u.name]));
@@ -58,8 +60,27 @@ const LIVE_SLICES: Partial<Record<keyof AdminData, () => Promise<Partial<AdminDa
     const others = useAdminStore.getState().questions.filter((q) => !flagged.some((f) => f.id === q.id));
     return { reviewQueue: items.map(toReviewItem), questions: [...flagged, ...others] };
   },
-  questions: async () => ({ questions: ((await admin('questions', { limit: 200 })).items as Json[]).map(toAdminQuestion) }),
+  questions: async () => ({ questions: ((await admin('questions', { limit: QUESTION_PAGE })).items as Json[]).map(liveQuestion) }),
 };
+
+const QUESTION_PAGE = 100;
+/** Question with its real topic and subject (the shared adapter has no section to go on). */
+const liveQuestion = (j: Json): AdminQuestion => ({
+  ...toAdminQuestion(j),
+  ...(j.section_key ? { subject: subjectFromSection(j.section_key) } : {}),
+  ...(j.topic ? { topic: j.topic } : {}),
+});
+const API_DIFFICULTY: Record<string, string> = { Easy: 'easy', Moderate: 'medium', Hard: 'hard' };
+const API_STATUS: Record<string, string> = { verified: 'verified', 'pending-review': 'draft', quarantined: 'quarantined', rejected: 'rejected' };
+
+export interface QuestionQuery {
+  examId?: string;
+  section?: string;
+  status?: string;
+  difficulty?: string;
+  search?: string;
+  offset?: number;
+}
 
 /** `path: null` = a change that stays on this device in real mode (Phase 2 screens have no backend yet). */
 async function mutate<T>(method: Method, path: string | null, body: unknown, apply: () => T, ms = 300): Promise<T> {
@@ -99,6 +120,30 @@ export const adminService = {
   setExamStatus: (id: string, status: PublishStatus) => mutate('patch', null, { status }, () => store().setExamStatus(id, status), 200),
 
   // ---------- Questions ----------
+  /** Exams to filter the question bank by (live API only). */
+  async questionExams(): Promise<{ id: string; name: string }[]> {
+    return ((await admin('exams')).items as Json[]).map((e) => ({ id: e.id, name: e.name }));
+  },
+  /** Section keys of an exam, in blueprint topic order (e.g. physics, chemistry, botany, zoology). */
+  async examSections(examId: string): Promise<string[]> {
+    const keys = ((await admin(`exams/${examId}/topics`)).items as Json[]).map((t) => t.section_key).filter(Boolean);
+    return [...new Set<string>(keys)];
+  },
+  /** One page of the question bank, filtered on the server. Replaces the list (or appends with an offset). */
+  async searchQuestions(query: QuestionQuery): Promise<{ total: number; count: number }> {
+    const res = await admin('questions', {
+      limit: QUESTION_PAGE,
+      offset: query.offset ?? 0,
+      exam_id: query.examId || undefined,
+      section: query.section || undefined,
+      status: query.status ? API_STATUS[query.status] : undefined,
+      difficulty: query.difficulty ? API_DIFFICULTY[query.difficulty] : undefined,
+      q: query.search || undefined,
+    });
+    const page = (res.items as Json[]).map(liveQuestion);
+    useAdminStore.setState((s) => ({ questions: query.offset ? [...s.questions, ...page] : page }));
+    return { total: res.total ?? page.length, count: (query.offset ?? 0) + page.length };
+  },
   saveQuestion: (input: AdminQuestionInput, id?: string) => mutate(id ? 'put' : 'post', null, input, () => store().saveQuestion(input, id)),
   setQuestionStatus: (id: string, status: QuestionStatusAdmin, reason?: string) =>
     mutate('post', QUESTION_ACTIONS[status] ? `questions/${id}/${QUESTION_ACTIONS[status]}` : null, null, () => store().setQuestionStatus(id, status, reason), 200),

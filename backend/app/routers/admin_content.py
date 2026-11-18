@@ -384,9 +384,12 @@ def _q_out(q: Question, full: bool = False) -> dict:
 @router.get("/questions")
 def search_questions(exam_id: uuid.UUID | None = None, topic_id: int | None = None, status: str | None = None,
                      difficulty: str | None = None, q: str | None = None, reported: bool | None = None,
-                     sampled: bool | None = None, limit: int = Query(default=50, ge=1, le=200),
+                     sampled: bool | None = None, section: str | None = None,
+                     limit: int = Query(default=50, ge=1, le=200),
                      offset: int = Query(default=0, ge=0), admin: User = Depends(expert), db: Session = Depends(get_db)):
     stmt = select(Question)
+    if section:  # an exam section, e.g. "physics" or "botany" for NEET (UG)
+        stmt = stmt.join(Topic, Topic.id == Question.topic_id).where(Topic.section_key == section)
     for cond, clause in ((exam_id, Question.exam_id == exam_id), (topic_id, Question.topic_id == topic_id),
                          (status, Question.status == status), (difficulty, Question.difficulty == difficulty)):
         if cond is not None:
@@ -398,8 +401,11 @@ def search_questions(exam_id: uuid.UUID | None = None, topic_id: int | None = No
     if sampled is not None:
         stmt = stmt.where(Question.sampled_for_review.is_(sampled))
     total = db.scalar(select(func.count()).select_from(stmt.subquery()))
-    rows = db.scalars(stmt.order_by(Question.created_at.desc()).limit(limit).offset(offset)).all()
-    return {"items": [_q_out(x) for x in rows], "total": total, "limit": limit, "offset": offset}
+    rows = db.scalars(stmt.order_by(Question.created_at.desc(), Question.id).limit(limit).offset(offset)).all()
+    topics = {t.id: t for t in db.scalars(select(Topic).where(Topic.id.in_({r.topic_id for r in rows})))} if rows else {}
+    items = [_q_out(x) | {"topic": getattr(topics.get(x.topic_id), "name", None),
+                          "section_key": getattr(topics.get(x.topic_id), "section_key", None)} for x in rows]
+    return {"items": items, "total": total, "limit": limit, "offset": offset}
 
 
 @router.get("/questions/{question_id}")

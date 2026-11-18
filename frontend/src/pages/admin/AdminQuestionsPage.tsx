@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BookOpenCheck, CircleCheck, Eye, Pencil, Plus, ShieldOff, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { AdminQuestion, QuestionStatusAdmin } from '@prepmitra/shared';
@@ -10,7 +10,7 @@ import { QuestionFormModal } from '@/components/admin/QuestionFormModal';
 import { useAdminLoad } from '@/components/admin/useAdminLoad';
 import { QUESTION_STATUS, SUBJECT_LABELS, SUBJECT_OPTIONS, TYPE_LABELS } from '@/components/admin/labels';
 import { adminService } from '@/services/adminService';
-import { errorMessage } from '@/services/mock';
+import { USE_MOCK, errorMessage } from '@/services/mock';
 import { useAdminStore } from '@/store/adminStore';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
@@ -22,6 +22,59 @@ const TYPES = [{ ...ALL, label: 'All types' }, ...Object.entries(TYPE_LABELS).ma
 const DIFFS = [{ ...ALL, label: 'All difficulties' }, ...['Easy', 'Moderate', 'Hard'].map((d) => ({ value: d, label: d }))];
 const STATUSES = [{ ...ALL, label: 'All statuses' }, ...Object.entries(QUESTION_STATUS).map(([value, m]) => ({ value, label: m.label }))];
 const toneText = { success: 'text-green-700', warning: 'text-warning-ink', danger: 'text-red-700' };
+const sectionLabel = (key: string) => key.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+
+/** Live API: the bank holds tens of thousands of questions, so exam, section, status, difficulty and search are
+ * filtered on the server, a page at a time. Mock mode keeps filtering the demo list on this device. */
+function useLiveQuestions(load: { loading: boolean }, filters: { examId: string; section: string; status: string; difficulty: string; term: string }) {
+  const [exams, setExams] = useState<{ id: string; name: string }[]>([]);
+  const [sections, setSections] = useState<string[]>([]);
+  const [total, setTotal] = useState<number | null>(null);
+  const [count, setCount] = useState(0);
+  const [fetching, setFetching] = useState(false);
+  const { examId, section, status, difficulty, term } = filters;
+  const query = useMemo(
+    () => ({ examId, section, status: status === 'all' ? '' : status, difficulty: difficulty === 'all' ? '' : difficulty, search: term }),
+    [examId, section, status, difficulty, term],
+  );
+
+  useEffect(() => {
+    if (USE_MOCK) return;
+    adminService.questionExams().then(setExams).catch(() => setExams([]));
+  }, []);
+  useEffect(() => {
+    if (USE_MOCK) return;
+    setSections([]);
+    if (examId) adminService.examSections(examId).then(setSections).catch(() => setSections([]));
+  }, [examId]);
+  useEffect(() => {
+    if (USE_MOCK || load.loading) return;
+    let alive = true;
+    setFetching(true);
+    adminService
+      .searchQuestions(query)
+      .then((r) => alive && (setTotal(r.total), setCount(r.count)))
+      .catch((e) => alive && toast.error(errorMessage(e)))
+      .finally(() => alive && setFetching(false));
+    return () => {
+      alive = false;
+    };
+  }, [query, load.loading]);
+
+  const more = async () => {
+    setFetching(true);
+    try {
+      const r = await adminService.searchQuestions({ ...query, offset: count });
+      setTotal(r.total);
+      setCount(r.count);
+    } catch (e) {
+      toast.error(errorMessage(e));
+    } finally {
+      setFetching(false);
+    }
+  };
+  return { exams, sections, total, count, fetching, more };
+}
 
 export function AdminQuestionsPage() {
   useDocumentTitle('Question bank');
@@ -33,6 +86,8 @@ export function AdminQuestionsPage() {
   const [type, setType] = useState('all');
   const [difficulty, setDifficulty] = useState('all');
   const [status, setStatus] = useState('all');
+  const [examId, setExamId] = useState('');
+  const [section, setSection] = useState('');
   const [viewing, setViewing] = useState<AdminQuestion | null>(null);
   const [editing, setEditing] = useState<AdminQuestion | null | undefined>(undefined);
   const [quarantine, setQuarantine] = useState<AdminQuestion | null>(null);
@@ -40,26 +95,31 @@ export function AdminQuestionsPage() {
   const [toDelete, setToDelete] = useState<AdminQuestion | null>(null);
   const [busy, setBusy] = useState(false);
   const term = useDebounce(search).trim().toLowerCase();
+  const live = useLiveQuestions(load, { examId, section, status, difficulty, term });
 
   const rows = useMemo(
     () =>
       questions.filter(
         (q) =>
-          (subject === 'all' || q.subject === subject) &&
           (type === 'all' || q.type === type) &&
-          (difficulty === 'all' || q.difficulty === difficulty) &&
-          (status === 'all' || q.status === status) &&
-          (!term || `${q.id} ${q.topic} ${q.text}`.toLowerCase().includes(term)),
+          // live: the server already applied these filters
+          (!USE_MOCK ||
+            ((subject === 'all' || q.subject === subject) &&
+              (difficulty === 'all' || q.difficulty === difficulty) &&
+              (status === 'all' || q.status === status) &&
+              (!term || `${q.id} ${q.topic} ${q.text}`.toLowerCase().includes(term)))),
       ),
     [questions, subject, type, difficulty, status, term],
   );
-  const filtered = subject !== 'all' || type !== 'all' || difficulty !== 'all' || status !== 'all' || !!term;
+  const filtered = subject !== 'all' || type !== 'all' || difficulty !== 'all' || status !== 'all' || !!term || !!examId;
   const clear = () => {
     setSearch('');
     setSubject('all');
     setType('all');
     setDifficulty('all');
     setStatus('all');
+    setExamId('');
+    setSection('');
   };
   const counts = useMemo(() => {
     const c: Record<QuestionStatusAdmin, number> = { verified: 0, 'pending-review': 0, quarantined: 0, rejected: 0 };
@@ -153,13 +213,35 @@ export function AdminQuestionsPage() {
     <div className="space-y-5">
       <PageHeader
         title="Question bank"
-        description={`${questions.length} questions · ${counts.verified} verified, ${counts['pending-review']} pending review, ${counts.quarantined} quarantined, ${counts.rejected} rejected.`}
+        description={
+          !USE_MOCK && live.total !== null
+            ? `${live.total.toLocaleString('en-IN')} questions match these filters · showing ${questions.length.toLocaleString('en-IN')}.`
+            : `${questions.length} questions · ${counts.verified} verified, ${counts['pending-review']} pending review, ${counts.quarantined} quarantined, ${counts.rejected} rejected.`
+        }
         actions={<Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing(null)}>New question</Button>}
       />
       <AdminLoadGate state={load}>
-        <FilterBar className="lg:grid-cols-5">
-          <SearchInput value={search} onChange={setSearch} placeholder="Search text, topic or id" label="Search questions" />
-          <Select aria-label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} options={SUBJECTS} />
+        <FilterBar className={USE_MOCK ? 'lg:grid-cols-5' : 'lg:grid-cols-6'}>
+          <SearchInput value={search} onChange={setSearch} placeholder={USE_MOCK ? 'Search text, topic or id' : 'Search question text'} label="Search questions" />
+          {USE_MOCK ? (
+            <Select aria-label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} options={SUBJECTS} />
+          ) : (
+            <>
+              <Select
+                aria-label="Exam"
+                value={examId}
+                onChange={(e) => { setExamId(e.target.value); setSection(''); }}
+                options={[{ value: '', label: 'All exams' }, ...live.exams.map((e) => ({ value: e.id, label: e.name }))]}
+              />
+              <Select
+                aria-label="Section"
+                value={section}
+                disabled={!examId}
+                onChange={(e) => setSection(e.target.value)}
+                options={[{ value: '', label: examId ? 'All sections' : 'Pick an exam first' }, ...live.sections.map((s) => ({ value: s, label: sectionLabel(s) }))]}
+              />
+            </>
+          )}
           <Select aria-label="Type" value={type} onChange={(e) => setType(e.target.value)} options={TYPES} />
           <Select aria-label="Difficulty" value={difficulty} onChange={(e) => setDifficulty(e.target.value)} options={DIFFS} />
           <Select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} options={STATUSES} />
@@ -180,6 +262,13 @@ export function AdminQuestionsPage() {
             />
           }
         />
+        {!USE_MOCK && live.total !== null && live.count < live.total && (
+          <div className="flex justify-center">
+            <Button variant="outline" loading={live.fetching} onClick={() => void live.more()}>
+              Load more ({(live.total - live.count).toLocaleString('en-IN')} left)
+            </Button>
+          </div>
+        )}
       </AdminLoadGate>
 
       <Modal

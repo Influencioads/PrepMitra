@@ -110,7 +110,14 @@ def test_question_bank_admin_actions(client, catalog_seeded, admin_headers):
     assert client.post(f"/v1/admin/questions/{qid}/approve", headers=admin_headers).json()["verified_by"].startswith("expert:")
     res = client.get("/v1/admin/questions", headers=admin_headers, params={"exam_id": str(catalog_seeded[MINI])}).json()
     assert res["total"] == 2
-    log = client.get(f"/v1/admin/exams/{catalog_seeded[MINI]}/generation-log", headers=admin_headers).json()
+    assert res["items"][0]["topic"] and res["items"][0]["section_key"]
+    section = res["items"][0]["section_key"]
+    by_section = client.get("/v1/admin/questions", headers=admin_headers,
+                            params={"exam_id": str(catalog_seeded[MINI]), "section": section}).json()
+    assert by_section["total"] >= 1 and {i["section_key"] for i in by_section["items"]} == {section}
+    assert client.get("/v1/admin/questions", headers=admin_headers,
+                      params={"exam_id": str(catalog_seeded[MINI]), "section": "no-such-section"}).json()["total"] == 0
+    log =client.get(f"/v1/admin/exams/{catalog_seeded[MINI]}/generation-log", headers=admin_headers).json()
     assert log["items"][0]["outcome"] == "verified"
 
 
