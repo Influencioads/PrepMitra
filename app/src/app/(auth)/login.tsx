@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { DEMO_USER, loginSchema, type LoginInput } from '@prepmitra/shared';
+import { APP_NAME, DEMO_USER, loginSchema, type LoginInput } from '@prepmitra/shared';
 import { AppText, AuthShell, Button, Input, toast } from '@/components';
 import { authService, errorMessage } from '@/services';
 import { signInWithDemoData, useAuthStore } from '@/store';
@@ -48,7 +48,7 @@ export default function Login() {
         <>
           <Button title="Get OTP" size="lg" rightIcon="arrow-forward" fullWidth loading={isSubmitting} onPress={handleSubmit(onSubmit)} />
           <View style={styles.switch}>
-            <AppText variant="small">New to PrepMitra AI?</AppText>
+            <AppText variant="small">{`New to ${APP_NAME}?`}</AppText>
             <Button title="Create an account" variant="ghost" size="sm" onPress={() => router.replace('/signup')} />
           </View>
         </>

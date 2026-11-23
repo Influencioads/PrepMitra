@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { APP_NAME } from '@prepmitra/shared';
 import { colors, radii, spacing } from '@/theme';
 import { AppText } from './AppText';
 import { StudyDeskArt } from './StudyDeskArt';
@@ -23,7 +24,7 @@ export const authColors = {
  */
 function AuthHero() {
   return (
-    <View style={hero.wrap} accessibilityRole="image" accessibilityLabel="PrepMitra AI. Practise like the real exam. Walk in ready.">
+    <View style={hero.wrap} accessibilityRole="image" accessibilityLabel={`${APP_NAME}. Practise like the real exam. Walk in ready.`}>
       <View style={hero.split} />
       <View style={hero.dots}>
         {Array.from({ length: 8 }, (_, i) => <View key={i} style={hero.dot} />)}
@@ -34,7 +35,7 @@ function AuthHero() {
             <Ionicons name="school" size={16} color={colors.white} />
           </View>
           <AppText style={hero.logoText}>
-            PrepMitra <AppText style={[hero.logoText, { color: colors.primary }]}>AI</AppText>
+            {APP_NAME}
           </AppText>
         </View>
         <StudyDeskArt height={118} />
