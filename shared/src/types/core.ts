@@ -1,5 +1,5 @@
 /**
- * PrepMitra AI — shared domain types.
+ * PrepMithra — shared domain types.
  * These mirror the backend data model (MVP doc §10) so web and mobile
  * can switch from mock services to the real `/v1` API without UI changes.
  */
@@ -156,8 +156,29 @@ export interface QuestionTranslation {
 
 export type QuestionStatusAdmin = 'verified' | 'pending-review' | 'quarantined' | 'rejected';
 
+/** A chart the client draws for a DI set (normalised by the server from the bank's chart data). */
+export type StimulusChart =
+  | { kind: 'bar' | 'grouped_bar' | 'stacked_bar' | 'line'; unit?: string | null; x: string[]; series: { name: string; values: number[] }[]; notes?: Record<string, unknown> }
+  | { kind: 'pie'; unit?: string | null; pies: { title?: string | null; labels: string[]; values: number[]; total?: number | null; total_unit?: string | null }[] };
+
+/** Shared material for a question set: reading passage, DI table or chart, caselet, puzzle or input-output. */
+export interface Stimulus {
+  id: ID;
+  type: 'passage' | 'data_table' | 'chart' | 'caselet' | 'puzzle' | 'input_output' | string;
+  title: string;
+  /** Markdown: paragraphs, lists and pipe tables. */
+  content: string;
+  chart?: StimulusChart | null;
+  /** Shared working (e.g. the final puzzle arrangement); only sent with the review after submission. */
+  solution?: string;
+}
+
 export interface Question {
   id: ID;
+  /** Set this question belongs to (passage/DI/puzzle); the stem in `text` is read with it. */
+  stimulus?: Stimulus;
+  /** 1-based place of this question inside its set. */
+  setPosition?: number;
   subject: Subject;
   topic: string;
   subtopic?: string;
@@ -319,7 +340,8 @@ export interface ExamReport {
   result: ScoreResult;
   timeTakenSec: number;
   durationSec: number;
-  percentile: number;
+  /** Rank among other attempts of the exam; null until enough attempts exist for it to mean something. */
+  percentile: number | null;
   strengths: string[];
   weaknesses: WeaknessItem[];
   loopholes: Loophole[];
@@ -385,7 +407,7 @@ export interface AttemptSummary {
   score: number;
   maxScore: number;
   accuracy: number;
-  percentile: number;
+  percentile: number | null;
   submittedAt: ISODateString;
   timeTakenSec: number;
 }

@@ -9,7 +9,7 @@ import { useContentT } from '@/i18n/content';
 import { homeMessages } from '@/i18n/messages/home';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-/** PrepMitra theme only: saffron and green, alternating, in a few depths. */
+/** PrepMithra theme only: saffron and green, alternating, in a few depths. */
 const COLORS = ['#C2410C', '#1E5E47', '#A6370A', '#174A38', '#9A3412', '#17392C'];
 
 const mod = (n: number, m: number) => ((n % m) + m) % m;

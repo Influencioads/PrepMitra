@@ -131,6 +131,8 @@ def check_paper(sections: list[dict], difficulty_mix: dict, items: list[dict], q
         for t, n in types.items():
             if sum(1 for q in mine if q.type == t) != n:
                 problems.append(f"{s['key']}: wrong count of {t} questions")
+        if any(getattr(q, "stimulus_id", None) for q in mine):
+            continue  # whole passage/DI/puzzle sets carry their own difficulties; count and types still checked
         diffs = largest_remainder(s["question_count"], {d: difficulty_mix.get(d, 0) for d in DIFFICULTIES})
         for d, n in diffs.items():
             if sum(1 for q in mine if q.difficulty == d) != n:

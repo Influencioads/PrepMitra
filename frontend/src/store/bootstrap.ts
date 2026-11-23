@@ -49,7 +49,7 @@ export function signInWithDemoData(session: AuthSession) {
     useSubscriptionStore.getState().reset(uid, NEW_USER_SUBSCRIPTION);
     useNotificationStore.getState().reset(uid, [
       {
-        id: 'welcome', type: 'system', title: 'Welcome to PrepMitra AI', read: false, createdAt: new Date().toISOString(),
+        id: 'welcome', type: 'system', title: 'Welcome to PrepMithra', read: false, createdAt: new Date().toISOString(),
         body: 'Your free 30-minute mini mock is ready. Finish your profile and start practising.', link: '/exams/general-aptitude',
       },
     ]);

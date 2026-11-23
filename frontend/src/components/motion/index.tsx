@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { animate, motion, useInView, useReducedMotion, type Transition, type Variants } from 'framer-motion';
 
 /**
- * PrepMitra motion: subtle and fast (150–300 ms), never in the student's way.
+ * PrepMithra motion: subtle and fast (150–300 ms), never in the student's way.
  * Everything respects "reduce motion" (MotionConfig reducedMotion="user" in App).
  */
 export const EASE = [0.22, 1, 0.36, 1] as const;

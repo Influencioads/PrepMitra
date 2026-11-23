@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, CircleCheck, CircleMinus, Flag, Lightbulb, Sparkles, TrendingDown, Trophy, TriangleAlert, XCircle } from 'lucide-react';
 import type { Answer, Loophole, QuestionOutcome } from '@prepmitra/shared';
-import { formatDate, formatDuration, formatMarks, getExamById, getQuestionById, languageName } from '@prepmitra/shared';
+import { formatDate, formatDuration, formatMarks, formatPercentile, getExamById, getQuestionById, languageName } from '@prepmitra/shared';
 import {
   Badge, Button, ButtonLink, Card, CardBody, CardHeader, ChoiceChip, DemoBadge, EmptyState, KeyValue, Notice, PageHeader, Tabs,
 } from '@/components/ui';
@@ -14,6 +14,8 @@ import { SectionTable } from '@/components/exam/SectionTable';
 import { ReportRating } from '@/components/exam/ReportRating';
 import { TimePerQuestionChart } from '@/components/exam/TimePerQuestionChart';
 import { ReportQuestionModal } from '@/components/exam/ReportQuestionModal';
+import { RichText } from '@/components/exam/RichText';
+import { StimulusPanel } from '@/components/exam/StimulusPanel';
 import { PrintStyles } from '@/components/common/PrintStyles';
 import { usePrintMode } from '@/lib/share';
 import { saveFile } from '@/lib/download';
@@ -127,6 +129,14 @@ export function ReportPage() {
     }, {}),
   );
   const shown = numbered.filter((q) => printing || filter === 'all' || q.outcome === filter);
+  // {stimulus id: [first, last] question number} for "Questions 12–16 are based on this"
+  const setNumbers: Record<string, [number, number]> = {};
+  for (const qr of numbered) {
+    const sid = getQuestionById(qr.questionId)?.stimulus?.id;
+    if (!sid) continue;
+    const cur = setNumbers[sid];
+    setNumbers[sid] = cur ? [Math.min(cur[0], qr.n), Math.max(cur[1], qr.n)] : [qr.n, qr.n];
+  }
   const show = (which: Tab) => printing || tab === which;
   const attemptRate = r.questions.length ? Math.round((r.attempted / r.questions.length) * 100) : 0;
   const timeData = numbered.map((q) => ({
@@ -143,7 +153,7 @@ export function ReportPage() {
   const downloadPdf = report.isDemo
     ? async () => {
         const blob = await withExpanded(() => buildReportPdf(pageRef.current!));
-        await saveFile(`PrepMitra-${report.examId}-report.pdf`, blob);
+        await saveFile(`PrepMithra-${report.examId}-report.pdf`, blob);
       }
     : undefined;
 
@@ -195,7 +205,7 @@ export function ReportPage() {
                   <KeyValue label={t('accuracy')} value={`${r.accuracy}%`} />
                   <KeyValue label={t('attemptRate')} value={`${attemptRate}% (${r.attempted}/${r.questions.length})`} />
                   <KeyValue label={t('lostNegative')} value={<span className={r.negativeMarksLost > 0 ? 'text-danger' : undefined}>{r.negativeMarksLost > 0 ? `−${formatMarks(r.negativeMarksLost)}` : '0'}</span>} />
-                  <KeyValue label={t('percentileEst')} value={report.percentile} />
+                  <KeyValue label={t('percentileEst')} value={formatPercentile(report.percentile)} />
                   <KeyValue label={t('correctIncorrectSkipped')} value={`${r.correct} / ${r.incorrect} / ${r.unanswered}`} />
                   <KeyValue label={t('timeTaken')} value={formatDuration(report.timeTakenSec)} />
                   {attempt && <KeyValue label={t('tabSwitchesCopy')} value={`${attempt.tabSwitches} / ${attempt.copyAttempts ?? 0}`} />}
@@ -350,16 +360,26 @@ export function ReportPage() {
             </div>
             {shown.length === 0 && <EmptyState title={t('noQuestionsFilter')} className="py-8" />}
             <ol className="space-y-4">
-              {shown.map((qr) => {
+              {shown.map((qr, qi) => {
                 const q = getQuestionById(qr.questionId);
                 if (!q) return null;
+                // A passage / DI / puzzle set is shown once, before the first of its questions in this list.
+                const stim = q.stimulus;
+                const prevStim = qi > 0 ? getQuestionById(shown[qi - 1]!.questionId)?.stimulus?.id : undefined;
+                const stimHead = stim && stim.id !== prevStim ? (
+                  <li key={`stim-${stim.id}-${qr.questionId}`} className="list-none">
+                    <StimulusPanel stimulus={stim} from={setNumbers[stim.id]?.[0]} to={setNumbers[stim.id]?.[1]} showSolution />
+                  </li>
+                ) : null;
                 const answer = attempt?.states[qr.questionId]?.answer ?? reviewAnswers?.[qr.questionId];
                 const haveAnswers = !!attempt || !!reviewAnswers;
                 const ob = outcomeBadge[qr.outcome];
                 const slow = qr.timeSpentSec > q.expectedTimeSec * 1.5;
                 const sectionName = exam?.sections.find((s) => s.id === qr.sectionId)?.name;
                 return (
-                  <li key={qr.questionId} id={`q-${qr.questionId}`} className="scroll-mt-24">
+                  <Fragment key={qr.questionId}>
+                  {stimHead}
+                  <li id={`q-${qr.questionId}`} className="scroll-mt-24">
                     <Card className={cn('p-5 transition-shadow', flash === qr.questionId && 'ring-2 ring-[#f26b1d] ring-offset-2')}>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-semibold outline-none" tabIndex={-1} data-q-focus>Q{qr.n}</span>
@@ -370,7 +390,7 @@ export function ReportPage() {
                           {t('marksTime', { marks: `${qr.marksAwarded > 0 ? '+' : ''}${qr.marksAwarded}` })} · <span className={cn(slow && 'font-semibold text-warning-ink')}>{formatDuration(qr.timeSpentSec)}</span> / {t('expectedLabel', { time: formatDuration(q.expectedTimeSec) })}
                         </span>
                       </div>
-                      <p className="mt-3 font-medium leading-relaxed">{q.text}</p>
+                      <RichText text={q.text} size="sm" className="mt-3 font-medium sm:text-base" />
                       {q.options && (
                         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                           {q.options.map((o, i) => {
@@ -399,7 +419,7 @@ export function ReportPage() {
                       </dl>
                       <div className="mt-4 rounded-lg bg-background p-3 text-sm">
                         <p className="font-semibold">{t('explanation')}</p>
-                        <p className="mt-1 text-muted">{q.explanation}</p>
+                        <RichText text={q.explanation} size="sm" className="mt-1 text-ink/80" />
                       </div>
                       {q.shortcut && (
                         <div className="mt-3 rounded-lg border border-primary/20 bg-primary-soft p-3 text-sm">
@@ -420,6 +440,7 @@ export function ReportPage() {
                       </div>
                     </Card>
                   </li>
+                  </Fragment>
                 );
               })}
             </ol>

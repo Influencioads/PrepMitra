@@ -20,11 +20,12 @@ import logging
 from collections import Counter
 from pathlib import Path
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from app.models import Exam, ExamBlueprint, Question, Topic
+from app.models import Exam, ExamBlueprint, Question, QuestionTranslation, Stimulus, Topic
 from app.services import blueprints as bp
+from app.services import question_sets
 
 log = logging.getLogger(__name__)
 
@@ -46,6 +47,8 @@ def load_bank(bank: Path) -> tuple[dict, dict, list[dict]]:
     index = json.loads((bank / "viewer" / "index.json").read_text(encoding="utf-8"))
     questions = []
     for f in index["files"]:
+        if "sample" in Path(f["path"]).name:
+            continue  # BATCH_000_sample is an approval sample, not part of the bank until a reviewer approves it
         doc = json.loads((bank / "viewer" / f["path"]).resolve().read_text(encoding="utf-8"))
         stimuli = {s["stimulus_id"]: s for s in doc["stimuli"]}
         for q in doc["questions"]:
@@ -145,14 +148,41 @@ def explanation_text(q: dict) -> str:
     return "\n\n".join(parts)
 
 
-def question_fields(q: dict, status: str) -> dict:
+def ensure_stimuli(db: Session, questions: list[dict]) -> dict[str, Stimulus]:
+    """Stores every shared passage/table/chart/puzzle once (keyed by its bank ID) and returns bank_id -> row.
+    Chart data is normalised into the shape the client draws."""
+    wanted = {q["_stimulus"]["stimulus_id"]: q["_stimulus"] for q in questions if q.get("_stimulus")}
+    have = {s.bank_id: s for s in db.scalars(select(Stimulus).where(Stimulus.bank_id.in_(list(wanted))))} \
+        if wanted else {}
+    for sid, s in wanted.items():
+        fields = {"type": s["type"], "title": s["title"][:300], "content": s["content"],
+                  "chart": question_sets.normalize_chart(s.get("chart_data")), "solution": s.get("solution") or ""}
+        row = have.get(sid)
+        if row is None:
+            row = have[sid] = Stimulus(bank_id=sid, **fields)
+            db.add(row)
+        else:
+            for k, v in fields.items():
+                setattr(row, k, v)
+    db.flush()
+    return have
+
+
+def question_fields(q: dict, status: str, stimulus: Stimulus | None = None) -> dict:
+    """Question row fields. A set question keeps only its own stem and links to its stored `stimulus`; without a
+    stored stimulus (older callers) the shared material is prepended to the text as before."""
     stim = q["_stimulus"]
-    text = q["question_text"] if stim is None else f"{stim['title']}\n\n{stim['content']}\n\n{q['question_text']}"
+    if stim is None or stimulus is not None:
+        text = q["question_text"]
+    else:
+        text = f"{stim['title']}\n\n{stim['content']}\n\n{q['question_text']}"
     tags = q["verification"]["verified_by"]
     weak = "ai:independent-check" not in tags or "web:search-confirmed" in tags
     return {
         "subtopic": q["subtopic"], "type": "single", "difficulty": DIFFICULTY[q["difficulty"]], "status": status,
         "text": text, "options": q["options"], "correct_answer": {"value": q["correct_answer"]},
+        "stimulus_id": stimulus.id if stimulus is not None else None,
+        "set_position": q.get("set_position") if stimulus is not None else None,
         "explanation": explanation_text(q), "shortcut": q["solution"].get("shortcut") or "",
         "expected_time_sec": q["suggested_time_seconds"], "source": "bank",
         "verified_by": ("bank:" + ",".join(tags))[:80],
@@ -167,7 +197,15 @@ def question_fields(q: dict, status: str) -> dict:
 
 def run(db: Session, bank: Path, status: str, publish: bool, dry_run: bool) -> dict:
     patterns, taxonomy, questions = load_bank(bank)
-    report = {"exams_created": [], "blueprints_activated": {}, "questions": Counter(), "skipped": Counter()}
+    stimuli_in = {q["_stimulus"]["stimulus_id"]: q["_stimulus"] for q in questions if q.get("_stimulus")}
+    errors, warnings = question_sets.validate_bank(stimuli_in, questions)
+    if errors:
+        raise SystemExit("Bank has problems that would break questions on screen; fix them first:\n- "
+                         + "\n- ".join(errors[:50]))
+    report = {"exams_created": [], "blueprints_activated": {}, "questions": Counter(), "skipped": Counter(),
+              "set_warnings": len(warnings)}
+    stimuli = ensure_stimuli(db, questions)
+    report["stimuli"] = len(stimuli)
     # (exam stage slug) -> (exam, {subject: (section_key, {topic name: topic id})})
     targets = {}
     for e in patterns["exams"]:
@@ -192,6 +230,7 @@ def run(db: Session, bank: Path, status: str, publish: bool, dry_run: bool) -> d
             targets[slug] = (exam, subjects)
 
     for slug, (exam, subjects) in targets.items():
+        changed: list = []
         have = {}
         for row in db.scalars(select(Question).where(Question.exam_id == exam.id, Question.source == "bank")):
             have[(row.generation_meta or {}).get("bank_id")] = row
@@ -203,16 +242,23 @@ def run(db: Session, bank: Path, status: str, publish: bool, dry_run: bool) -> d
             if topic_id is None:
                 report["skipped"][f"no topic {q['topic']}"] += 1
                 continue
-            fields = question_fields(q, status) | {"topic_id": topic_id}
+            stim = stimuli.get(q.get("stimulus_id") or "")
+            fields = question_fields(q, status, stim) | {"topic_id": topic_id}
             row = have.get(q["question_id"])
             if row is None:
                 db.add(Question(exam_id=exam.id, **fields))
                 report["questions"]["added"] += 1
             else:
                 fields.pop("status")  # never undo an admin's approve/quarantine/reject on re-import
+                if row.text != fields["text"] or row.options != fields["options"]:
+                    # translations were made from the old text (e.g. with the passage pasted in): rebuild them
+                    changed.append(row.id)
                 for k, v in fields.items():
                     setattr(row, k, v)
                 report["questions"]["updated"] += 1
+        for i in range(0, len(changed), 1000):
+            db.execute(delete(QuestionTranslation).where(QuestionTranslation.question_id.in_(changed[i:i + 1000])))
+        report["questions"]["translations_reset"] += len(changed)
         db.flush()
         log.info("%s: bank questions in place", slug)
     if dry_run:

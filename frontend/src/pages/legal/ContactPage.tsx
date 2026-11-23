@@ -18,7 +18,7 @@ const TOPICS = [
 ];
 
 export function ContactPage() {
-  useDocumentTitle('Contact us', 'Contact PrepMitra AI support for payments, refunds, account help or privacy requests.');
+  useDocumentTitle('Contact us', 'Contact PrepMithra support for payments, refunds, account help or privacy requests.');
   const [sentTo, setSentTo] = useState<string | null>(null);
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<ContactInput>({
     resolver: zodResolver(contactSchema),

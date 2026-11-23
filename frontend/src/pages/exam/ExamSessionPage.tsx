@@ -11,9 +11,10 @@ import {
   addTimeSpent, answeredCount, clearResponse, countPaletteStatuses, getQuestionById, hasTranslation,
   isAnswered, languageName, localizeQuestion, setAnswer, toggleMarkForReview, toggleOption, visitQuestion, formatMarks
 } from '@prepmitra/shared';
-import { Avatar, Button, ConfirmationDialog, ErrorState, Logo, Modal } from '@/components/ui';
+import { Avatar, Button, ConfirmationDialog, ErrorState, Logo, Modal, Spinner } from '@/components/ui';
 import { CountdownTimer } from '@/components/exam/CountdownTimer';
 import { QuestionCard } from '@/components/exam/QuestionCard';
+import { StimulusPanel, setRange } from '@/components/exam/StimulusPanel';
 import { PaletteSwatch, QuestionPalette, legendKey } from '@/components/exam/QuestionPalette';
 import { Calculator } from '@/components/exam/Calculator';
 import { ReportQuestionModal } from '@/components/exam/ReportQuestionModal';
@@ -38,7 +39,22 @@ export function ExamSessionPage() {
   const attempt = useExamStore((s) => s.attempts[attemptId]);
   const exam = attempt ? examService.getSync(attempt.examId) : undefined;
   useDocumentTitle(exam ? t('examInProgressTitle', { exam: exam.shortTitle }) : t('examFallbackTitle'));
+  // An attempt started elsewhere (a NEET syllabus test built on the server, another device, a history link) is
+  // not in this browser's store yet: load its paper from the server once before saying it does not exist.
+  const [fetching, setFetching] = useState<boolean>(!USE_MOCK && !attempt);
+  const [fetchTried, setFetchTried] = useState(false);
+  useEffect(() => {
+    if (USE_MOCK || fetchTried || (attempt && exam)) return;
+    setFetchTried(true);
+    setFetching(true);
+    attemptService.fetchPaper(attemptId)
+      .then((a) => useExamStore.getState().saveAttempt(a))
+      .catch(() => undefined)
+      .finally(() => setFetching(false));
+  }, [attemptId, attempt, exam, fetchTried]);
 
+  if ((!attempt || !exam) && fetching)
+    return <div className="flex min-h-screen items-center justify-center bg-background"><Spinner className="h-6 w-6" /></div>;
   if (!attempt || !exam)
     return (
       <div className="flex min-h-screen items-center justify-center bg-background p-4">
@@ -91,6 +107,9 @@ function ExamSession({ attempt }: { attempt: Attempt }) {
   const baseQuestion = getQuestionById(item.questionId)!;
   const translated = hasTranslation(baseQuestion, viewLang);
   const question = localizeQuestion(baseQuestion, viewLang);
+  // Passage / DI / puzzle sets: which questions share this question's stimulus ("Questions 12–16 ...")
+  const stimIds = useMemo(() => attempt.paper.map((p) => getQuestionById(p.questionId)?.stimulus?.id), [attempt.paper]);
+  const stimRange = setRange(stimIds, question.stimulus?.id);
   const state = attempt.states[item.questionId];
   // Real CBT: a choice only counts after "Save & Next" / "Mark for Review & Next". Until then it
   // is a draft; moving away (Previous, palette, section tab) discards it.
@@ -496,7 +515,20 @@ function ExamSession({ attempt }: { attempt: Attempt }) {
               onContextMenu={blockCopy}
               data-testid="question-area"
             >
-              <motion.div key={index} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={FAST}>
+              {/* Set questions: passage/table/chart on the left, question on the right, each scrolling on its own
+                  (like the real CBT). The panel is keyed by set, so moving to the next question of the same set
+                  keeps the reader's place in the passage. Phones: the panel sits above with a capped height. */}
+              <div className={cn(question.stimulus && 'grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start')}>
+              {question.stimulus && (
+                <StimulusPanel
+                  key={question.stimulus.id}
+                  stimulus={question.stimulus}
+                  {...stimRange}
+                  collapsible
+                  className="max-h-[45vh] overflow-y-auto lg:sticky lg:top-36 lg:max-h-[calc(100vh-13rem)]"
+                />
+              )}
+              <motion.div key={index} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={FAST} className="min-w-0">
               <QuestionCard
                 question={question}
                 number={index + 1}
@@ -511,6 +543,7 @@ function ExamSession({ attempt }: { attempt: Attempt }) {
                 unsaved={unsaved}
               />
               </motion.div>
+              </div>
             </div>
             {marked && (
               <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#F3E8FA] px-3 py-1 text-xs font-medium text-[#6B21A8]">

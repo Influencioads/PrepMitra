@@ -58,7 +58,7 @@ function RankCard() {
   const uuid = backendIds.exams.get(examId) ?? (USE_MOCK ? examId : '');
   return (
     <Card>
-      <CardHeader title="Rank & cutoff predictor" description="Where your last three mocks put you among PrepMitra test-takers." />
+      <CardHeader title="Rank & cutoff predictor" description="Where your last three mocks put you among PrepMithra test-takers." />
       <CardBody>
         {exams.length === 0 ? <p className="text-sm text-muted">Add a target exam in your profile to see a prediction.</p> : (
           <div className="flex flex-wrap items-end gap-3">

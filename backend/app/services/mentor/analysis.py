@@ -34,11 +34,12 @@ def _n(x: float) -> str:
 
 def build_rows(db: Session, a: Attempt) -> tuple[list[dict], list[dict], dict]:
     """One row per question with marks, penalty, time target and time band. Returns (rows, sections, scheme)."""
-    from app.services.attempts import _blueprint
+    from app.services.attempts import _blueprint, attempt_sections
 
     bp = _blueprint(db, a)
     scheme = bp.marking_scheme or {}
-    sec_by_key = {s["key"]: s for s in bp.sections}
+    sections = attempt_sections(db, a)  # a syllabus-based test's own sections, else the blueprint's
+    sec_by_key = {s["key"]: s for s in sections}
     qids = [x.question_id for x in a.answers]
     qs = {q.id: q for q in db.scalars(select(Question).where(Question.id.in_(qids)))}
     topics = {t.id: t.name for t in db.scalars(select(Topic).where(Topic.exam_id == a.exam_id))}
@@ -63,7 +64,7 @@ def build_rows(db: Session, a: Attempt) -> tuple[list[dict], list[dict], dict]:
             "your_answer": (ans.answer or {}).get("value") if isinstance(ans.answer, dict) else None,
             "correct_answer": q.correct_answer["value"],
         })
-    return rows, bp.sections, scheme
+    return rows, sections, scheme
 
 
 def _band(status: str, t: int, target: int) -> str:

@@ -20,6 +20,11 @@ export function formatDuration(totalSeconds: number): string {
   return sec ? `${m}m ${pad(sec)}s` : `${m}m`;
 }
 
+/** Percentile as a whole number, or an em dash while there are too few attempts for one (null). */
+export function formatPercentile(p: number | null | undefined): string {
+  return p == null ? '—' : String(Math.round(p));
+}
+
 /** Marks are always shown as whole numbers (4.2498 → 4, −10.32 → −10). Scores stay exact underneath. */
 export function formatMarks(n: number): string {
   const r = Math.round(n);

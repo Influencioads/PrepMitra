@@ -490,7 +490,7 @@
       "stimulus_id": "STIM_REAS_008304",
       "type": "data_table",
       "title": "Letter codes that depend on the number of vowels",
-      "content": "Each letter is coded as shown below, subject to the conditions that follow.\n\n| Letter | A | B | D | E | G | I | K | L | M | N | O | P | R | S | T | U |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| C | o | d | e |\n| 6 |\n| # |\n| 3 |\n| 9 |\n| % |\n| 1 |\n| & |\n| 4 |\n| @ |\n| 7 |\n| 2 |\n| $ |\n| 8 |\n| © |\n| 5 |\n| ★ |\n\nConditions (A, E, I, O and U are vowels):\n(i) If the word has exactly one vowel, that vowel is coded as ◎.\n(ii) If the word has exactly two vowels, the codes of its first and last letters are interchanged.\n(iii) If the word has three or more vowels, every consonant that is immediately followed by a vowel is coded as ◇.\nAll other letters are coded as in the table.",
+      "content": "Each letter is coded as shown below, subject to the conditions that follow.\n\n| Letter | A | B | D | E | G | I | K | L | M | N | O | P | R | S | T | U |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| Code | 6 | # | 3 | 9 | % | 1 | & | 4 | @ | 7 | 2 | $ | 8 | © | 5 | ★ |\n\nConditions (A, E, I, O and U are vowels):\n(i) If the word has exactly one vowel, that vowel is coded as ◎.\n(ii) If the word has exactly two vowels, the codes of its first and last letters are interchanged.\n(iii) If the word has three or more vowels, every consonant that is immediately followed by a vowel is coded as ◇.\nAll other letters are coded as in the table.",
       "solution": "Count the vowels of the word first; exactly one condition (or none, for a word without vowels) applies."
     },
     {

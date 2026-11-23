@@ -85,7 +85,7 @@ export function RefundPolicyPage() {
     <LegalDoc
       title="Refund and cancellation policy"
       description="Credit purchases are final. When credits are restored, and how to cancel auto-renew."
-      metaDescription="PrepMitra AI refund and cancellation policy: credit purchases are final and not refundable, credits are deducted on attempt start and restored automatically on technical failure."
+      metaDescription="PrepMithra refund and cancellation policy: credit purchases are final and not refundable, credits are deducted on attempt start and restored automatically on technical failure."
       sections={SECTIONS}
     />
   );

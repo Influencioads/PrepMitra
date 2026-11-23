@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
 
-    app_name: str = "PrepMitra AI"
+    app_name: str = "PrepMithra"
     app_env: str = "development"  # development | test | production
     api_prefix: str = "/v1"
     cors_origins: str = "http://localhost:5173"
@@ -51,6 +51,9 @@ class Settings(BaseSettings):
     rate_limits_enabled: bool = True
     # Phone number that becomes a founder admin on first login (seed convenience).
     bootstrap_admin_phone: str = ""
+    # A percentile is shown only once this many other scored attempts of the same exam exist; with fewer, a rank
+    # against a handful of (often empty) test attempts reads as 100 or 0 and means nothing.
+    percentile_min_attempts: int = 30
 
     # AI
     # openrouter: every feature routed per app/ai/catalog.py (one key, all providers) | claude: Anthropic API only |
@@ -100,7 +103,7 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_password: str = ""
-    email_from: str = "PrepMitra AI <no-reply@prepmitra.local>"
+    email_from: str = "PrepMithra <no-reply@prepmitra.local>"
     push_provider: str = "console"  # console | fcm
     # Firebase service-account JSON for FCM HTTP v1. A relative path is resolved from the backend folder.
     fcm_credentials_file: str = ""
@@ -121,7 +124,7 @@ class Settings(BaseSettings):
     razorpay_webhook_secret: str = ""
     gst_rate_percent: int = 18
     gstin: str = ""
-    company_legal_name: str = "PrepMitra AI (placeholder legal entity)"
+    company_legal_name: str = "PrepMithra (placeholder legal entity)"
 
     @property
     def is_dev(self) -> bool:

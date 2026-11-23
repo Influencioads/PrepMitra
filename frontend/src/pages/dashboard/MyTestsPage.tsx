@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ClipboardList, MessageSquare, PlayCircle, Trash2 } from 'lucide-react';
 import type { ExamCategory } from '@prepmitra/shared';
 import {
-  EXAM_CATEGORIES, formatDateTime, formatDuration, formatShortDate, getExamById, liveCatalog, relativeTime, remainingSeconds, answeredCount, formatMarks
+  EXAM_CATEGORIES, formatDateTime, formatDuration, formatShortDate, getExamById, liveCatalog, relativeTime, remainingSeconds, answeredCount, formatMarks, formatPercentile
 } from '@prepmitra/shared';
 import {
   Badge, ButtonLink, Button, Card, ConfirmationDialog, EmptyState, PageHeader, SearchInput, Select, Tabs, accuracyTone,
@@ -137,7 +137,7 @@ export function MyTestsPage() {
                         <td className="px-5 py-3 text-muted">{formatDateTime(h.submittedAt)}</td>
                         <td className="px-5 py-3 font-medium">{formatMarks(h.score)}/{formatMarks(h.maxScore)}</td>
                         <td className="px-5 py-3"><Badge tone={accuracyTone(h.accuracy)}>{h.accuracy}%</Badge></td>
-                        <td className="px-5 py-3">{h.percentile}</td>
+                        <td className="px-5 py-3">{formatPercentile(h.percentile)}</td>
                         <td className="px-5 py-3 text-muted">{formatDuration(h.timeTakenSec)}</td>
                         <td className="whitespace-nowrap px-5 py-3 text-right">
                           <ButtonLink to={`/exam-result/${h.reportId}`} variant="ghost" size="sm">{t('result')}</ButtonLink>
@@ -159,7 +159,7 @@ export function MyTestsPage() {
                         </div>
                         <Badge tone={accuracyTone(h.accuracy)}>{h.accuracy}%</Badge>
                       </div>
-                      <p className="mt-2 text-sm">{t('scoreLabel')} <b>{h.score}/{h.maxScore}</b> · {t('percentileValue', { p: h.percentile })}</p>
+                      <p className="mt-2 text-sm">{t('scoreLabel')} <b>{h.score}/{h.maxScore}</b> · {t('percentileValue', { p: formatPercentile(h.percentile) })}</p>
                       <div className="mt-3 grid grid-cols-2 gap-2">
                         <ButtonLink to={`/exam-result/${h.reportId}`} variant="outline" size="sm">{t('result')}</ButtonLink>
                         <ButtonLink to={`/reports/${h.reportId}`} variant="secondary" size="sm">{t('fullReport')}</ButtonLink>

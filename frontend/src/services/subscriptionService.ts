@@ -89,7 +89,7 @@ export const subscriptionService = {
   /** GET /v1/orders/{id}/invoice — the GST invoice PDF for a paid order (real API). */
   async downloadInvoice(order: DemoOrder): Promise<void> {
     const { data } = await http.get<Blob>(`/v1/orders/${order.id}/invoice`, { responseType: 'blob' });
-    await saveFile(`PrepMitra-invoice-${(order.invoiceNo ?? order.id).replace(/\//g, '-')}.pdf`, data);
+    await saveFile(`PrepMithra-invoice-${(order.invoiceNo ?? order.id).replace(/\//g, '-')}.pdf`, data);
   },
 
   async cancelAutoRenew(): Promise<void> {

@@ -24,7 +24,7 @@ const MAX = 80;
 const pct = (v: number) => ((v - MIN) / (MAX - MIN)) * 100;
 const fmt = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(2).replace(/0$/, ''));
 
-/** PrepMitra colours on the chalkboard band: saffron for "short", marigold gold for "cleared". */
+/** PrepMithra colours on the chalkboard band: saffron for "short", marigold gold for "cleared". */
 const SHORT = '#F28C28';
 const CLEAR = '#FFD27A';
 

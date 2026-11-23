@@ -212,7 +212,7 @@ def ultra_review(user: User = Depends(get_current_user), db: Session = Depends(g
 
 @router.get("/rank")
 def rank(exam_id: uuid.UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """Rank & Cutoff Predictor (Pro): rank band among PrepMitra test-takers and the gap to last year's cutoff."""
+    """Rank & Cutoff Predictor (Pro): rank band among PrepMithra test-takers and the gap to last year's cutoff."""
     _limit(user, 10)
     return persona.rank(db, user, exam_id)
 

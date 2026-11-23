@@ -4,7 +4,7 @@ import { defineMessages } from '../index';
 export const layoutMessages = defineMessages({
   en: {
     a11yLanguage: 'Website language',
-    a11yLogoHome: 'PrepMitra AI home',
+    a11yLogoHome: 'PrepMithra home',
     a11yStudyArt: 'Laptop with a practice exam, books and a pencil',
     skipToContent: 'Skip to content',
     navExams: 'Exams',
@@ -37,9 +37,9 @@ export const layoutMessages = defineMessages({
     footerSoon: 'Soon',
     footerTaglineExams: 'Bank exam mocks with a report that shows every mark you gave away.',
     footerBigLine: 'Every quarter mark counts.',
-    copyright: '© {{year}} PrepMitra AI. Prototype build.',
+    copyright: '© {{year}} PrepMithra. Prototype build.',
     affiliation:
-      'PrepMitra AI offers mock tests based on public exam patterns. We are not affiliated with SSC, UPSC, IBPS, SBI, RRB, IIMs, IITs, NTA or any exam-conducting body.',
+      'PrepMithra offers mock tests based on public exam patterns. We are not affiliated with SSC, UPSC, IBPS, SBI, RRB, IIMs, IITs, NTA or any exam-conducting body.',
     groupPractice: 'Practice',
     groupAccount: 'Account',
     groupMentor: 'AI mentor',
@@ -62,6 +62,7 @@ export const layoutMessages = defineMessages({
     navMockInterviews: 'Mock interviews',
     navMyTests: 'My tests',
     navProgress: 'Progress',
+    navNeetSyllabus: 'NEET syllabus',
     navCredits: 'Credits & plan',
     navNotifications: 'Notifications',
     navProfile: 'Profile',
@@ -121,7 +122,7 @@ export const layoutMessages = defineMessages({
   },
   hi: {
     a11yLanguage: 'वेबसाइट की भाषा',
-    a11yLogoHome: 'PrepMitra AI होम',
+    a11yLogoHome: 'PrepMithra होम',
     a11yStudyArt: 'प्रैक्टिस परीक्षा वाला लैपटॉप, किताबें और पेंसिल',
     skipToContent: 'मुख्य सामग्री पर जाएँ',
     navExams: 'परीक्षाएँ',
@@ -154,9 +155,9 @@ export const layoutMessages = defineMessages({
     footerSoon: 'जल्द',
     footerTaglineExams: 'बैंक परीक्षा के मॉक, ऐसी रिपोर्ट के साथ जो हर छूटा अंक दिखाती है।',
     footerBigLine: 'हर चौथाई अंक मायने रखता है।',
-    copyright: '© {{year}} PrepMitra AI. प्रोटोटाइप बिल्ड।',
+    copyright: '© {{year}} PrepMithra. प्रोटोटाइप बिल्ड।',
     affiliation:
-      'PrepMitra AI सार्वजनिक परीक्षा पैटर्न पर आधारित मॉक टेस्ट देता है। हमारा SSC, UPSC, IBPS, SBI, RRB, IIM, IIT, NTA या किसी भी परीक्षा संस्था से कोई संबंध नहीं है।',
+      'PrepMithra सार्वजनिक परीक्षा पैटर्न पर आधारित मॉक टेस्ट देता है। हमारा SSC, UPSC, IBPS, SBI, RRB, IIM, IIT, NTA या किसी भी परीक्षा संस्था से कोई संबंध नहीं है।',
     groupPractice: 'अभ्यास',
     groupAccount: 'अकाउंट',
     groupMentor: 'AI मेंटर',
@@ -179,6 +180,7 @@ export const layoutMessages = defineMessages({
     navMockInterviews: 'मॉक इंटरव्यू',
     navMyTests: 'मेरे टेस्ट',
     navProgress: 'प्रगति',
+    navNeetSyllabus: 'NEET सिलेबस',
     navCredits: 'क्रेडिट और प्लान',
     navNotifications: 'सूचनाएँ',
     navProfile: 'प्रोफ़ाइल',

@@ -3,14 +3,14 @@ import { PLAN_CATALOG } from './plans';
 
 export * from './plans';
 
-export const APP_NAME = 'PrepMitra AI';
+export const APP_NAME = 'PrepMithra';
 export const APP_TAGLINE = 'Your Personal AI Exam & Interview Coach';
 export const HERO_HEADLINE = 'Practice Smarter. Perform Better. Get Hired.';
 export const SUPPORT_EMAIL = 'support@prepmitra.ai';
 
 export const DISCLAIMERS = {
   examAffiliation:
-    'PrepMitra AI offers mock tests based on public exam patterns. We are not affiliated with SSC, UPSC, IBPS, SBI, RRB, IIMs, IITs, NTA or any exam-conducting body.',
+    'PrepMithra offers mock tests based on public exam patterns. We are not affiliated with SSC, UPSC, IBPS, SBI, RRB, IIMs, IITs, NTA or any exam-conducting body.',
   demoData:
     'Prototype build: all data, scores and analysis on this screen are generated from demo data on your device. No live AI or backend is connected.',
   demoTimer:

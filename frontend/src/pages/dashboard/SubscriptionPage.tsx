@@ -101,12 +101,12 @@ export function SubscriptionPage() {
     const p = getPlan(o.planId);
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>Receipt ${escapeHtml(o.id)}</title>
 <style>body{font-family:"DM Sans",system-ui,sans-serif;max-width:560px;margin:32px auto;color:#1C2321}h1{color:#C2410C}td{padding:6px 0}td:last-child{text-align:right}.n{background:#FFFBEB;border:1px solid #FDE68A;padding:8px;border-radius:8px;font-size:13px}</style></head><body>
-<h1>PrepMitra AI — Payment receipt</h1><p class="n">DEMO RECEIPT — no real payment was processed. Not a tax invoice.</p>
+<h1>PrepMithra — Payment receipt</h1><p class="n">DEMO RECEIPT — no real payment was processed. Not a tax invoice.</p>
 <table style="width:100%"><tr><td>Receipt no.</td><td>${escapeHtml(o.id)}</td></tr><tr><td>Date</td><td>${formatDateTime(o.createdAt)}</td></tr>
 <tr><td>Billed to</td><td>${escapeHtml(user?.name ?? '')}</td></tr><tr><td>Plan</td><td>${escapeHtml(p?.name ?? o.planId)} (${p?.credits ?? 0} credits)</td></tr>
 <tr><td>Method</td><td>${METHOD_LABEL[o.method]}</td></tr><tr><td>Amount (excl. GST)</td><td>${formatINR(Math.round((o.amountInr - o.gstInr) * 100) / 100)}</td></tr>
 <tr><td>GST @ ${GST_RATE * 100}%</td><td>${formatINR(o.gstInr)}</td></tr><tr><td><b>Total</b></td><td><b>${formatINR(o.amountInr)}</b></td></tr></table></body></html>`;
-    downloadBlob(`PrepMitra-receipt-${o.id}.html`, html, 'text/html');
+    downloadBlob(`PrepMithra-receipt-${o.id}.html`, html, 'text/html');
     toast.success(t('receiptDownloaded'));
   };
 

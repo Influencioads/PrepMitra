@@ -133,7 +133,7 @@ def _mistakes_on(db: Session, user: User, topic: str) -> list[dict]:
                       .join(Topic, Topic.id == NotebookEntry.topic_id, isouter=True)
                       .where(NotebookEntry.user_id == user.id).order_by(NotebookEntry.times_wrong.desc()).limit(60)).all()
     t = topic.lower()
-    out = [{"question": q.text[:600], "student_answer": (e.last_answer or {}).get("value"),
+    out = [{"question": q.full_text[:1500], "student_answer": (e.last_answer or {}).get("value"),
             "correct_answer": (q.correct_answer or {}).get("value"),
             "mistake_type": e.mistake_type or e.auto_mistake_type}
            for e, q, tp in rows if tp is not None and (t in tp.name.lower() or tp.name.lower() in t)]

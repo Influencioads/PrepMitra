@@ -10,6 +10,7 @@ import {
 } from '@/services';
 import { cn } from '@/utils/cn';
 import { mmss, useMentorT, type MentorKey } from './format';
+import { RichText } from '@/components/exam/RichText';
 
 
 const STATUS_TONE: Record<string, BadgeTone> = {
@@ -175,7 +176,7 @@ export function PracticeQuiz({ session, onClose }: { session: PracticeSession; o
           <div className="mb-2 flex flex-wrap gap-1.5 text-xs text-muted">
             {q.topic && <Badge>{q.topic}</Badge>}<Badge>{q.difficulty}</Badge><span>{t('colTarget')}: {mmss(q.target_time_sec)}</span>
           </div>
-          <p className="whitespace-pre-line text-base text-ink">{q.text}</p>
+          <RichText text={q.text} size="sm" className="sm:text-base" />
           {q.type === 'numeric' ? (
             <input type="number" inputMode="decimal" className="mt-4 w-full rounded-lg border border-line-strong px-3 py-2" placeholder={t('numericPlaceholder')}
               value={cur === null || cur === undefined ? '' : String(cur)} onChange={(e) => setAns(e.target.value === '' ? null : Number(e.target.value))} />

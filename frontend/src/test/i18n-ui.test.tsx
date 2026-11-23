@@ -31,7 +31,7 @@ describe('Website UI language (English / Hindi)', () => {
     expect(heading).toHaveTextContent('कट-ऑफ़ पार करें।');
     expect(screen.getAllByRole('link', { name: /पहला गोला भरिए/ }).length).toBeGreaterThan(0);
     // Brand name stays unchanged in Hindi.
-    expect(screen.getAllByText(/PrepMitra AI/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/PrepMithra/).length).toBeGreaterThan(0);
 
     const englishButtons = screen.getAllByRole('button', { name: 'English' });
     expect(englishButtons[0]).toHaveAttribute('aria-pressed', 'false');

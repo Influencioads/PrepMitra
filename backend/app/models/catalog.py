@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import Boolean, Float, ForeignKey, Integer, String, Text, UniqueConstraint, Uuid
+from sqlalchemy import Boolean, Float, ForeignKey, Integer, String, Text, UniqueConstraint, Uuid, true
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.config import get_settings
@@ -62,6 +62,12 @@ class Topic(Base):
     section_key: Mapped[str | None] = mapped_column(String(40))
     name: Mapped[str] = mapped_column(String(160))
     weightage: Mapped[float] = mapped_column(Float, default=1.0)
+    # Syllabus chapter metadata (NEET: the NMC unit, e.g. "Chemistry 14", and the Chemistry branch).
+    unit_code: Mapped[str | None] = mapped_column(String(40))
+    branch: Mapped[str | None] = mapped_column(String(40))  # Physical | Inorganic | Organic (Chemistry)
+    position: Mapped[int | None] = mapped_column(Integer)
+    # False when the official syllabus drops the chapter: kept for history, never served.
+    active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
 
     exam: Mapped[Exam] = relationship(back_populates="topics")
 
@@ -70,6 +76,13 @@ class Question(TimestampMixin, Base):
     """Master question bank. English master copy lives on the row; other languages in question_translations."""
 
     __tablename__ = "questions"
+
+    # Questions that share one passage, DI table/chart, caselet or puzzle point at it; served together, in order.
+    stimulus_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("stimuli.id", ondelete="SET NULL"), index=True)
+    set_position: Mapped[int | None] = mapped_column(Integer)
+    stimulus: Mapped["Stimulus | None"] = relationship(lazy="joined")
+    # Syllabus topic (below the chapter in topic_id). Syllabus-based tests only serve questions mapped here.
+    subtopic_id: Mapped[int | None] = mapped_column(ForeignKey("syllabus_subtopics.id", ondelete="SET NULL"), index=True)
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     exam_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("exams.id", ondelete="CASCADE"), index=True)
@@ -102,6 +115,30 @@ class Question(TimestampMixin, Base):
     translations: Mapped[list["QuestionTranslation"]] = relationship(
         back_populates="question", cascade="all, delete-orphan"
     )
+
+    @property
+    def full_text(self) -> str:
+        """Stem with its shared passage/table/puzzle in front: for AI prompts, embeddings and single-question
+        screens that do not show the set separately (the exam and review screens do)."""
+        s = self.stimulus
+        return self.text if s is None else f"{s.title}\n\n{s.content}\n\n{self.text}"
+
+
+class Stimulus(TimestampMixin, Base):
+    """Shared material for a question set: a reading passage, a DI table or chart, a caselet, puzzle conditions or
+    an input-output machine. Stored once; each question of the set links here and keeps only its own stem."""
+
+    __tablename__ = "stimuli"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    bank_id: Mapped[str] = mapped_column(String(40), unique=True)  # e.g. STIM_QUANT_000005
+    # passage | data_table | chart | caselet | puzzle | input_output
+    type: Mapped[str] = mapped_column(String(20))
+    title: Mapped[str] = mapped_column(String(300))
+    content: Mapped[str] = mapped_column(Text)  # Markdown; tables as pipe tables
+    # Normalised chart the client draws: {"kind": "bar"|"grouped_bar"|"stacked_bar"|"line"|"pie", ...}
+    chart: Mapped[dict | None] = mapped_column(JSONType)
+    solution: Mapped[str] = mapped_column(Text, default="")  # shared working, e.g. the final puzzle arrangement
 
 
 class QuestionTranslation(TimestampMixin, Base):

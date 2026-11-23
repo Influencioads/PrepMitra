@@ -57,7 +57,7 @@ export function SettingsPage() {
   const exportData = () => {
     const data = {
       exportedAt: new Date().toISOString(),
-      note: 'PrepMitra AI prototype — data stored in this browser only.',
+      note: 'PrepMithra prototype — data stored in this browser only.',
       account: useAuthStore.getState().session?.user,
       profile: useProfileStore.getState().profile,
       settings: useProfileStore.getState().settings,

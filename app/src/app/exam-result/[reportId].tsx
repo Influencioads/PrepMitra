@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { formatDuration, formatMarks, getExamById } from '@prepmitra/shared';
+import { formatDuration, formatMarks, formatPercentile, getExamById } from '@prepmitra/shared';
 import {
   AppText, Button, Card, CardHeader, DemoBadge, EmptyState, MarksLeak, MitraSays, NotebookBackground, Notice, PenNote, PenScore, ProgressBar,
   RatingStars, Screen, Stamp, toast,
@@ -90,7 +90,7 @@ export default function ExamResult() {
             <PenScore score={formatMarks(r.score)} total={formatMarks(r.maxScore)} size={42} />
             <View style={styles.stampCol}>
               <PenNote size={22}>{praise}</PenNote>
-              <Stamp value={`${report.percentile}`} label="Percentile" />
+              <Stamp value={formatPercentile(report.percentile)} label="Percentile" />
             </View>
           </View>
           <AppText variant="small" color={colors.text}>

@@ -8,6 +8,7 @@ import { ArtifactHeader, CheatCardView, CurrentAffairsView, WritingView } from '
 import { aiService } from '@/services/aiService';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { cn } from '@/utils/cn';
+import { RichText } from '@/components/exam/RichText';
 
 type Tab = 'revision' | 'current' | 'writing';
 
@@ -57,7 +58,7 @@ function RevisionPanel() {
                     <span>Q{i + 1}</span>{q.topic && <Badge tone="neutral">{q.topic}</Badge>}<span>Target {q.target_time_sec}s</span>
                     {r && (r.status === 'correct' ? <Badge tone="success" icon={<CheckCircle2 className="h-3 w-3" />}>Correct</Badge> : <Badge tone="danger" icon={<XCircle className="h-3 w-3" />}>{r.status}</Badge>)}
                   </div>
-                  <p className="mt-2 text-sm font-medium whitespace-pre-line">{q.text}</p>
+                  <RichText text={q.text} size="sm" className="mt-2 font-medium" />
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     {q.options.map((o) => {
                       const picked = answers[q.question_id] === o.key;

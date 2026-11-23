@@ -488,7 +488,7 @@
       "stimulus_id": "STIM_REAS_005020",
       "type": "data_table",
       "title": "Letter codes with three conditions",
-      "content": "Each letter is coded as shown below, subject to the conditions that follow.\n\n| Letter | A | B | C | D | E | H | K | M | N | O | R | S | T | U |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| C | o | d | e |\n| 4 |\n| % |\n| 7 |\n| @ |\n| 9 |\n| # |\n| 2 |\n| $ |\n| 5 |\n| 8 |\n| & |\n| 3 |\n| © |\n| 6 |\n\nConditions:\n(i) If the first letter is a vowel and the last letter is a consonant, the codes of the first and the last letters are interchanged.\n(ii) If both the first and the last letters are vowels, both are coded as the code of the second letter.\n(iii) If the first letter is a consonant and the last letter is a vowel, the last letter is coded as ★.\nIf no condition applies, every letter is coded as in the table.",
+      "content": "Each letter is coded as shown below, subject to the conditions that follow.\n\n| Letter | A | B | C | D | E | H | K | M | N | O | R | S | T | U |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| Code | 4 | % | 7 | @ | 9 | # | 2 | $ | 5 | 8 | & | 3 | © | 6 |\n\nConditions:\n(i) If the first letter is a vowel and the last letter is a consonant, the codes of the first and the last letters are interchanged.\n(ii) If both the first and the last letters are vowels, both are coded as the code of the second letter.\n(iii) If the first letter is a consonant and the last letter is a vowel, the last letter is coded as ★.\nIf no condition applies, every letter is coded as in the table.",
       "solution": "Check the first and last letters of the word, apply at most one condition, and code the remaining letters from the table."
     },
     {

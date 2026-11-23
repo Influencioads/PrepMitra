@@ -113,7 +113,7 @@ def _filtered(stmt, f: str):
 def serialize(e: NotebookEntry, q: Question, topic: str | None) -> dict:
     return {
         "id": e.id, "question_id": str(e.question_id), "exam_id": str(e.exam_id), "topic_id": e.topic_id,
-        "topic": topic, "difficulty": q.difficulty, "type": q.type, "text": q.text, "options": q.options,
+        "topic": topic, "difficulty": q.difficulty, "type": q.type, "text": q.full_text, "options": q.options,
         "your_answer": (e.last_answer or {}).get("value"), "correct_answer": q.correct_answer["value"],
         "explanation": q.explanation, "shortcut": q.shortcut, "reasons": e.reasons,
         "mistake_type": e.mistake_type or e.auto_mistake_type, "mistake_type_source": "student" if e.mistake_type else (

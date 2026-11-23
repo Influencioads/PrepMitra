@@ -5,7 +5,7 @@ export const onboardingMessages = defineMessages({
   en: {
     basicsTitle: 'Tell us about yourself',
     basicsDesc: 'A few basics to set up your account.',
-    dobHint: 'PrepMitra AI is for learners aged 18 and above.',
+    dobHint: 'PrepMithra is for learners aged 18 and above.',
     stateOptional: 'State / UT (optional)',
     consentLead: 'I agree to the',
     consentTerms: 'Terms of Use',
@@ -120,7 +120,7 @@ export const onboardingMessages = defineMessages({
   hi: {
     basicsTitle: 'अपने बारे में बताएँ',
     basicsDesc: 'आपका अकाउंट बनाने के लिए कुछ ज़रूरी जानकारी।',
-    dobHint: 'PrepMitra AI 18 वर्ष और उससे अधिक उम्र के शिक्षार्थियों के लिए है।',
+    dobHint: 'PrepMithra 18 वर्ष और उससे अधिक उम्र के शिक्षार्थियों के लिए है।',
     stateOptional: 'राज्य / केंद्रशासित प्रदेश (वैकल्पिक)',
     consentLead: 'मैं',
     consentTerms: 'उपयोग की शर्तों',

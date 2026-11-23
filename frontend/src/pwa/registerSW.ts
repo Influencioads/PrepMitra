@@ -1,5 +1,5 @@
 /**
- * Registers the service worker that makes PrepMitra AI installable and gives an
+ * Registers the service worker that makes PrepMithra installable and gives an
  * offline fallback. Production builds only; skipped on file:// or other schemes.
  */
 export function registerSW() {

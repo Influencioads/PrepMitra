@@ -3,7 +3,7 @@ import type { ApiError } from '../types/core';
 /**
  * How an AI screen should react to a failed `/v1/ai/*` call (backend `app/routers/ai.py`):
  *  - 402 `allowance_exhausted` / `plan_required` → upgrade prompt linking to the subscription screen;
- *  - 422 `off_topic` → "PrepMitra only helps with exam preparation";
+ *  - 422 `off_topic` → "PrepMithra only helps with exam preparation";
  *  - 503 `ai_unavailable` → "try again" (nothing was spent);
  *  - anything else → the server's message.
  */

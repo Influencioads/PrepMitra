@@ -99,7 +99,7 @@ def apply_fix(db: Session, q: Question, fix: dict, language: str = "en") -> None
     if "correct_answer" in fix:
         q.correct_answer = {"value": fix["correct_answer"]}
     if "text" in fix or "options" in fix:
-        q.embedding = embed(q.text + " " + " ".join(o["text"] for o in q.options or []))
+        q.embedding = embed(q.full_text + " " + " ".join(o["text"] for o in q.options or []))
         # English changed: translations must be redone or re-approved.
         for tr in db.scalars(select(QuestionTranslation).where(QuestionTranslation.question_id == q.id)):
             tr.review_status = "pending"
@@ -110,7 +110,7 @@ def add_lesson_from(db: Session, q: Question, *, reason: str, resolution: str, l
     try:
         lesson = get_provider().generate_json(
             purpose="lesson", system=prompts.LESSON_SYSTEM, schema=schemas.LESSON, tier="fast",
-            prompt=prompts.lesson_prompt(topic=topic.name if topic else "", language=language, question_text=q.text,
+            prompt=prompts.lesson_prompt(topic=topic.name if topic else "", language=language, question_text=q.full_text,
                                          reason=reason, resolution=resolution),
             context={"topic": topic.name if topic else "", "resolution": resolution}, ref_id=q.id, db=db,
         )["lesson"].strip()

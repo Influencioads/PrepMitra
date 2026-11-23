@@ -1,4 +1,4 @@
-"""Model catalog and feature routing ("PrepMitra AI — AI Features, Model Routing & Pricing Blueprint", Nov 2026).
+"""Model catalog and feature routing ("PrepMithra — AI Features, Model Routing & Pricing Blueprint", Nov 2026).
 
 Three tiers plus an optional Ultra tier:
 

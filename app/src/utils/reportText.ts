@@ -1,6 +1,6 @@
 import type { ExamReport, InterviewReport, User, UserProfile, UserSettings, AttemptSummary } from '@prepmitra/shared';
 import {
-  APP_NAME, DISCLAIMERS, EXPERIENCE_LEVELS, formatDate, formatDuration, getExamById, getRoleById, languageName, formatMarks
+  APP_NAME, DISCLAIMERS, EXPERIENCE_LEVELS, formatDate, formatDuration, getExamById, getRoleById, languageName, formatMarks, formatPercentile
 } from '@prepmitra/shared';
 
 /**
@@ -13,7 +13,7 @@ export function examReportText(r: ExamReport): string {
     `Date: ${formatDate(r.createdAt)}`,
     '',
     `Score: ${r.result.score}/${r.result.maxScore} (${r.result.percentage}%)`,
-    `Accuracy: ${r.result.accuracy}% · Percentile (est.): ${r.percentile}`,
+    `Accuracy: ${r.result.accuracy}% · Percentile (est.): ${formatPercentile(r.percentile)}`,
     `Correct ${r.result.correct} · Incorrect ${r.result.incorrect} · Unanswered ${r.result.unanswered}`,
     `Time taken: ${formatDuration(r.timeTakenSec)} of ${formatDuration(r.durationSec)}`,
     '',

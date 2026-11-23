@@ -86,7 +86,8 @@ def exam_detail(db: Session, exam_ref: str) -> dict:
     b = _blueprints(db, [e]).get(e.id)
     topics = db.scalars(select(Topic).where(Topic.exam_id == e.id)).all()
     sample = db.scalar(select(Question).where(Question.exam_id == e.id, Question.status == "verified",
-                                              Question.type == "single").order_by(Question.created_at).limit(1))
+                                              Question.type == "single")
+                    .order_by(Question.stimulus_id.is_not(None), Question.created_at).limit(1))  # standalone first
     out = exam_summary(e, b)
     out.update({
         "pattern": None if b is None else {
@@ -103,7 +104,7 @@ def exam_detail(db: Session, exam_ref: str) -> dict:
         "syllabus": [{"id": t.id, "name": t.name, "parent_id": t.parent_id, "section_key": t.section_key,
                       "weightage": t.weightage} for t in topics],
         # A sample question with its answer hidden (it is shown publicly before purchase).
-        "sample_question": None if sample is None else {"text": sample.text, "options": sample.options,
+        "sample_question": None if sample is None else {"text": sample.full_text, "options": sample.options,
                                                         "type": sample.type, "difficulty": sample.difficulty},
     })
     return out

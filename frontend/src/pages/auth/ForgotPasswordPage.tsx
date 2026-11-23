@@ -18,7 +18,7 @@ const phoneForm = z.object({ phone: phoneSchema });
 const emailForm = z.object({ email: z.email('Enter a valid email address') });
 
 /**
- * PrepMitra uses passwordless OTP login, so "password recovery" means regaining
+ * PrepMithra uses passwordless OTP login, so "password recovery" means regaining
  * access: re-verify the mobile number, or request help via the registered email.
  */
 export function ForgotPasswordPage() {

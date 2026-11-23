@@ -137,14 +137,17 @@ export function LoginPage() {
             >
               {t('fillLearner')}
             </button>
-            <button
-              type="button"
-              className="rounded-full border border-line-strong bg-card px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-primary hover:text-primary disabled:opacity-60"
-              onClick={admin}
-              disabled={busy === 'admin'}
-            >
-              {t('openAdmin')}
-            </button>
+            {/* Demo admin needs the mock API or a development backend (dev OTP); hidden on deployed builds. */}
+            {(USE_MOCK || import.meta.env.DEV) && (
+              <button
+                type="button"
+                className="rounded-full border border-line-strong bg-card px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-primary hover:text-primary disabled:opacity-60"
+                onClick={admin}
+                disabled={busy === 'admin'}
+              >
+                {t('openAdmin')}
+              </button>
+            )}
           </div>
         </div>
       )}

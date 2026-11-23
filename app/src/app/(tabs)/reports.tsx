@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { EXPERIENCE_LEVELS, formatDuration, formatShortDate } from '@prepmitra/shared';
+import { EXPERIENCE_LEVELS, formatDuration, formatPercentile, formatShortDate } from '@prepmitra/shared';
 import {
   AppText, Badge, Card, Divider, EmptyState, IconTile, ListRow, Screen, SegmentedControl, TabHeader,
 } from '@/components';
@@ -58,7 +58,7 @@ export default function Reports() {
                 {i > 0 && <Divider />}
                 <ListRow
                   title={h.examTitle}
-                  subtitle={`${formatShortDate(h.submittedAt)} · ${h.score}/${h.maxScore} · ${formatDuration(h.timeTakenSec)} · ${h.percentile} %ile`}
+                  subtitle={`${formatShortDate(h.submittedAt)} · ${h.score}/${h.maxScore} · ${formatDuration(h.timeTakenSec)} · ${formatPercentile(h.percentile)} %ile`}
                   right={<Badge label={`${h.accuracy}%`} tone={accuracyTone(h.accuracy)} />}
                   onPress={() => router.push(`/reports/${h.reportId}`)}
                   accessibilityHint="Opens the performance report"

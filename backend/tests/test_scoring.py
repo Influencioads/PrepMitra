@@ -115,6 +115,9 @@ def test_percentile():
     assert percentile(50, []) is None
     assert percentile(50, [10, 20, 50, 80]) == 62.5
     assert percentile(100, [10, 20]) == 100.0
+    # too few other attempts for a meaningful rank: no percentile instead of a misleading 100 or 0
+    assert percentile(75, [0, 0, 1], min_population=30) is None
+    assert percentile(75, [0.0] * 29 + [100.0], min_population=30) == 96.67
 
 
 def test_largest_remainder_always_sums():

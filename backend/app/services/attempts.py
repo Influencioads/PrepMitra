@@ -24,7 +24,7 @@ from app.models import (
     Topic,
     User,
 )
-from app.services import credits, memory, papers, scoring
+from app.services import credits, memory, papers, question_sets, scoring
 from app.services.mentor import config as mentor_cfg
 from app.services.mentor import hooks as mentor_hooks
 from app.services.profile import require_complete_profile
@@ -40,6 +40,13 @@ def _blueprint(db: Session, attempt_or_paper) -> ExamBlueprint:
     paper = attempt_or_paper if isinstance(attempt_or_paper, Paper) else db.get(Paper, attempt_or_paper.paper_id)
     return db.scalar(select(ExamBlueprint).where(ExamBlueprint.exam_id == paper.exam_id,
                                                  ExamBlueprint.version == paper.blueprint_version))
+
+
+def attempt_sections(db: Session, a: Attempt) -> list[dict]:
+    """Sections this attempt is marked against: a syllabus-based test's own sections, else the exam blueprint's."""
+    if a.config and a.config.get("sections"):
+        return a.config["sections"]
+    return _blueprint(db, a).sections
 
 
 def _own_attempt(db: Session, user: User, attempt_id: uuid.UUID, lock: bool = False) -> Attempt:
@@ -81,12 +88,20 @@ def start_attempt(db: Session, user: User, exam_id: uuid.UUID, language: str) ->
     free = exam.is_free_trial and db.scalar(
         select(Attempt.id).where(Attempt.user_id == user.id, Attempt.is_free_trial.is_(True)).limit(1)) is None
     ledger = None if free else credits.consume(db, user, exam.credits_required, "attempt", attempt_id)
+    return begin_attempt(db, user, exam, paper, language, blueprint.duration_min, attempt_id=attempt_id, free=free,
+                        ledger=ledger), False
 
+
+def begin_attempt(db: Session, user: User, exam: Exam, paper: Paper, language: str, duration_min: int, *,
+                 attempt_id: uuid.UUID | None = None, free: bool = False, ledger=None, config: dict | None = None,
+                 syllabus_snapshot: dict | None = None) -> Attempt:
+    """Starts the server timer on `paper`: one answer row per question, questions marked seen and served,
+    translations prepared. Used by full mocks and by syllabus-based tests (which pass their own config)."""
     now = utcnow()
-    attempt = Attempt(id=attempt_id, user_id=user.id, exam_id=exam.id, paper_id=paper.id, language=language,
-                      started_at=now, deadline_at=now + timedelta(minutes=blueprint.duration_min),
+    attempt = Attempt(id=attempt_id or uuid.uuid4(), user_id=user.id, exam_id=exam.id, paper_id=paper.id,
+                      language=language, started_at=now, deadline_at=now + timedelta(minutes=duration_min),
                       status="in_progress", is_free_trial=free, credit_ledger_id=ledger.id if ledger else None,
-                      anti_cheat_events=[])
+                      anti_cheat_events=[], config=config, syllabus_snapshot=syllabus_snapshot)
     db.add(attempt)
     paper.status = "assigned"
     qids = [uuid.UUID(i["question_id"]) for i in paper.items]
@@ -100,9 +115,23 @@ def start_attempt(db: Session, user: User, exam_id: uuid.UUID, language: str) ->
     for q in db.scalars(select(Question).where(Question.id.in_(qids))):
         q.times_served = (q.times_served or 0) + 1
     papers.ensure_translations(db, qids, language)
-    track(db, user.id, "attempt_start", exam_id=str(exam.id), free_trial=free, language=language)
+    track(db, user.id, "attempt_start", exam_id=str(exam.id), free_trial=free, language=language,
+          test_type=(config or {}).get("test_type", "mock"))
     db.commit()
-    return attempt, False
+    return attempt
+
+
+def _stimuli_for(questions, with_solution: bool = False) -> dict:
+    """{stimulus_id: passage/table/chart} for the sets in a paper. The shared puzzle arrangement (solution) is only
+    sent after submission, with the review."""
+    out = {}
+    for q in questions:
+        if q.stimulus is not None and str(q.stimulus.id) not in out:
+            item = question_sets.stimulus_out(q.stimulus)
+            if with_solution:
+                item["solution"] = q.stimulus.solution
+            out[str(q.stimulus.id)] = item
+    return out
 
 
 def _localized(q: Question, tr: QuestionTranslation | None) -> dict:
@@ -140,6 +169,8 @@ def attempt_state(db: Session, user: User, attempt_id: uuid.UUID, language: str 
             "content_en": None if content["language"] == "en" else {"language": "en", "text": q.text, "options": q.options},
             "answer": ans.answer, "marked_for_review": ans.marked_for_review, "visited": ans.visited,
             "time_spent_sec": ans.time_spent_sec, "client_rev": ans.client_rev,
+            # shared passage / DI table or chart / puzzle: sent once in "stimuli", referenced here
+            "stimulus_id": str(q.stimulus_id) if q.stimulus_id else None, "set_position": q.set_position,
         })
     return {
         "id": a.id, "exam": {"id": exam.id, "name": exam.name, "slug": exam.slug}, "status": a.status,
@@ -147,14 +178,16 @@ def attempt_state(db: Session, user: User, attempt_id: uuid.UUID, language: str 
         "started_at": a.started_at, "deadline_at": a.deadline_at, "remaining_seconds": remaining_seconds(a),
         "submitted_at": a.submitted_at,
         "rules": {
-            "duration_min": blueprint.duration_min, "calculator_allowed": blueprint.calculator_allowed,
+            "duration_min": (a.config or {}).get("duration_min") or blueprint.duration_min,
+            "calculator_allowed": blueprint.calculator_allowed,
             "section_switching_allowed": blueprint.section_switching_allowed, "instructions": blueprint.instructions,
             "sections": [{"key": s["key"], "name": s.get("name", s["key"]), "question_count": s["question_count"],
                           "marks_per_question": s["marks_per_question"], "negative_marks": s.get("negative_marks", 0),
-                          "duration_min": s.get("duration_min")} for s in blueprint.sections],
+                          "duration_min": s.get("duration_min")} for s in attempt_sections(db, a)],
             "languages": blueprint.languages,
         },
         "questions": questions,
+        "stimuli": _stimuli_for(qs.values()),
     }
 
 
@@ -278,7 +311,7 @@ def score_attempt(db: Session, a: Attempt) -> dict:
             "expected_time_sec": q.expected_time_sec, "correct": q.correct_answer["value"], "answer": ans.answer,
             "time_spent_sec": ans.time_spent_sec, "marked_for_review": ans.marked_for_review,
         })
-    result = scoring.analyse(items, blueprint.sections, blueprint.marking_scheme or {})
+    result = scoring.analyse(items, attempt_sections(db, a), blueprint.marking_scheme or {})
 
     by_ref = {r["ref"]: r for r in result["questions"]}
     for ans in a.answers:
@@ -294,7 +327,7 @@ def score_attempt(db: Session, a: Attempt) -> dict:
     others = list(db.scalars(select(Attempt.score).where(
         Attempt.exam_id == a.exam_id, Attempt.status == "scored", Attempt.id != a.id, Attempt.score.is_not(None))))
     a.score, a.max_score = result["score"], result["max_score"]
-    a.percentile = scoring.percentile(a.score, others)
+    a.percentile = scoring.percentile(a.score, others, get_settings().percentile_min_attempts)
     a.status = "scored"
     result["percentile"] = a.percentile
     result["percentile_population"] = len(others)
@@ -384,8 +417,10 @@ def review(db: Session, user: User, attempt_id: uuid.UUID, language: str | None)
             "correct_answer": q.correct_answer["value"], "your_answer": (ans.answer or {}).get("value"),
             "is_correct": ans.is_correct, "marks_awarded": ans.marks_awarded, "time_spent_sec": ans.time_spent_sec,
             "expected_time_sec": q.expected_time_sec, "marked_for_review": ans.marked_for_review,
+            "stimulus_id": str(q.stimulus_id) if q.stimulus_id else None, "set_position": q.set_position,
         })
-    return {"attempt_id": a.id, "score": a.score, "max_score": a.max_score, "percentile": a.percentile, "questions": out}
+    return {"attempt_id": a.id, "score": a.score, "max_score": a.max_score, "percentile": a.percentile, "questions": out,
+            "stimuli": _stimuli_for(qs.values(), with_solution=True)}
 
 
 def list_attempts(db: Session, user: User, limit: int, offset: int) -> tuple[list, int]:

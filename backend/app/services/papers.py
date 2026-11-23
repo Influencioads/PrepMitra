@@ -4,6 +4,7 @@ question the user has already seen. Papers are pre-generated in the background s
 import logging
 import random
 import uuid
+from collections import Counter, defaultdict
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -43,6 +44,107 @@ def weak_topic_boost(db: Session, user_id, exam_id) -> dict[int, float]:
     return {tid: round(1.0 + max(0.0, 1.0 - 2 * m), 3) for tid, m in rows if m < 0.5}
 
 
+def _exam_has_sets(db: Session, exam: Exam) -> bool:
+    return db.scalar(select(Question.id).where(Question.exam_id == exam.id, Question.status == "verified",
+                                               Question.stimulus_id.is_not(None)).limit(1)) is not None
+
+
+def _available_sets(db: Session, exam: Exam, topic_id: int, excluded: set) -> list[list[Question]]:
+    """Complete sets of a topic that can be served now: every member verified and not excluded, in set order.
+    A set with any member out of service (draft, quarantined, already seen) is skipped, never served partly."""
+    # Members of one set can carry different topics (a computer caselet touching memory and hardware), so load
+    # whole sets and file each under the topic of its first question.
+    stim_ids = select(Question.stimulus_id).where(Question.exam_id == exam.id, Question.topic_id == topic_id,
+                                                  Question.stimulus_id.is_not(None)).distinct()
+    groups: dict = defaultdict(list)
+    for q in db.scalars(select(Question).where(Question.exam_id == exam.id, Question.stimulus_id.in_(stim_ids))):
+        groups[q.stimulus_id].append(q)
+    out = []
+    for m in groups.values():
+        m.sort(key=lambda q: (q.set_position or 0, q.created_at))
+        if m[0].topic_id == topic_id and all(
+                q.status == "verified" and q.id not in excluded and q.type == "single" for q in m):
+            out.append(m)
+    return out
+
+
+def _plan_sets(db: Session, exam: Exam, slots: list[dict], excluded: set,
+               rng: random.Random) -> tuple[list[dict], dict[int, Question]]:
+    """Rewrites the slot plan so passage, DI and puzzle questions come as whole sets, in order, like real papers.
+
+    Per section the question count stays exact. A set topic is filled with complete sets; if the sets add up to
+    more or fewer questions than the topic's share, the difference is taken from or given to the section's
+    standalone topics. Standalone slots keep the blueprint's difficulties; set questions keep their own.
+    Returns (slots, {seq: question chosen for that slot})."""
+    sections: dict[str, list[dict]] = {}
+    for s in slots:
+        sections.setdefault(s["section_key"], []).append(s)
+    out: list[dict] = []
+    for key, sec in sections.items():
+        if any(s["qtype"] != "single" for s in sec):
+            out.extend(sec)
+            continue
+        topic_order = list(dict.fromkeys(s["topic_id"] for s in sec))
+        need = Counter(s["topic_id"] for s in sec)
+        standalone = {t: db.scalar(select(Question.id).where(
+            Question.exam_id == exam.id, Question.topic_id == t, Question.status == "verified",
+            Question.stimulus_id.is_(None)).limit(1)) is not None for t in topic_order}
+        sets: dict[int, list[list[Question]]] = defaultdict(list)
+        normal: Counter = Counter()
+        for t in topic_order:
+            pool = _available_sets(db, exam, t, excluded)
+            rng.shuffle(pool)
+            pool.sort(key=lambda m: sum(q.times_served or 0 for q in m))  # least-served sets first
+            remaining = need[t]
+            while remaining > 0 and pool:
+                fit = [m for m in pool if len(m) <= remaining]
+                if fit:
+                    m = fit[0]
+                elif not standalone[t] or not sets[t]:
+                    m = min(pool, key=len)  # one slightly larger set beats a split set or an empty topic
+                else:
+                    break
+                pool.remove(m)
+                sets[t].append(m)
+                excluded.update(q.id for q in m)
+                remaining -= len(m)
+            # a set-only topic never gets standalone slots: what its sets do not cover goes to other topics below
+            normal[t] = max(0, remaining) if standalone[t] else 0
+
+        def size() -> int:
+            return sum(len(m) for ms in sets.values() for m in ms) + sum(normal.values())
+
+        flexible = [t for t in topic_order if standalone[t]]
+        while size() != len(sec):
+            if size() < len(sec):
+                pad = max(flexible or topic_order, key=lambda t: need[t])
+                normal[pad] += 1
+            elif any(normal[t] > 0 for t in topic_order):
+                normal[max(topic_order, key=lambda t: normal[t])] -= 1
+            else:  # only sets left and still too many questions: drop the most recently chosen set
+                t = next(t for t in reversed(topic_order) if sets[t])
+                sets[t].pop()
+
+        diffs = [s["difficulty"] for s in sec]
+        rng.shuffle(diffs)
+        has_sets = any(sets.values())
+        for t in topic_order:
+            for m in sets[t]:
+                for q in m:
+                    out.append({"section_key": key, "qtype": "single", "difficulty": q.difficulty, "topic_id": t,
+                                "_question": q})
+            for _ in range(normal[t]):
+                out.append({"section_key": key, "qtype": "single", "difficulty": diffs.pop(), "topic_id": t,
+                            "flex_difficulty": has_sets})
+    picks: dict[int, Question] = {}
+    for i, s in enumerate(out, start=1):
+        s["seq"] = i
+        q = s.pop("_question", None)
+        if q is not None:
+            picks[i] = q
+    return out, picks
+
+
 def assemble_paper(db: Session, exam: Exam, *, user_id=None, allow_generate: bool = True, seed: int | None = None,
                    topic_boost: dict[int, float] | None = None) -> Paper:
     blueprint = current_blueprint(db, exam)
@@ -57,14 +159,26 @@ def assemble_paper(db: Session, exam: Exam, *, user_id=None, allow_generate: boo
     excluded = seen_ids(db, user_id)
     items, chosen = [], {}
     rng = random.Random(seed)
+    if _exam_has_sets(db, exam):
+        slots, set_picks = _plan_sets(db, exam, slots, excluded, rng)
+    else:
+        set_picks = {}
     for slot in slots:
-        candidates = db.scalars(
-            select(Question).where(
-                Question.exam_id == exam.id, Question.topic_id == slot["topic_id"], Question.status == "verified",
-                Question.type == slot["qtype"], Question.difficulty == slot["difficulty"],
-            ).order_by(Question.times_served, Question.created_at).limit(50)
-        ).all()
+        if slot["seq"] in set_picks:  # a member of a whole passage/DI/puzzle set, chosen above
+            q = set_picks[slot["seq"]]
+            excluded.add(q.id)
+            chosen[str(q.id)] = q
+            items.append({"seq": slot["seq"], "question_id": str(q.id), "section_key": slot["section_key"]})
+            continue
+        # A question that belongs to a passage/DI/puzzle set is only ever served with its whole set.
+        base = select(Question).where(
+            Question.exam_id == exam.id, Question.topic_id == slot["topic_id"], Question.status == "verified",
+            Question.type == slot["qtype"], Question.stimulus_id.is_(None))
+        order = (Question.times_served, Question.created_at)
+        candidates = db.scalars(base.where(Question.difficulty == slot["difficulty"]).order_by(*order).limit(50)).all()
         candidates = [q for q in candidates if q.id not in excluded]
+        if not candidates and slot.get("flex_difficulty"):
+            candidates = [q for q in db.scalars(base.order_by(*order).limit(50)).all() if q.id not in excluded]
         q = rng.choice(candidates[:10]) if candidates else None
         tries = 0
         while q is None and allow_generate and tries < MAX_GENERATION_TRIES:

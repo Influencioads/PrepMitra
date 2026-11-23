@@ -150,9 +150,10 @@ def analyse(items: list[dict], sections: list[dict], scheme: dict) -> dict:
     }
 
 
-def percentile(score: float, others: list[float]) -> float | None:
-    """Percentile rank among platform attempts of the same exam (ties count half)."""
-    if not others:
+def percentile(score: float, others: list[float], min_population: int = 1) -> float | None:
+    """Percentile rank among platform attempts of the same exam (ties count half). None until at least
+    `min_population` other attempts exist, so a tiny early population does not produce a misleading rank."""
+    if len(others) < max(1, min_population):
         return None
     below = sum(1 for o in others if o < score)
     equal = sum(1 for o in others if o == score)

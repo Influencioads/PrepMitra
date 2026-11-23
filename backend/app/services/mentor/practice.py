@@ -22,7 +22,7 @@ MAX_ITEMS = 25
 
 def _public(q: Question, entry_id: int | None, topic: Topic | None) -> dict:
     return {"question_id": str(q.id), "entry_id": entry_id, "type": q.type, "difficulty": q.difficulty,
-            "topic": topic.name if topic else None, "text": q.text, "options": q.options,
+            "topic": topic.name if topic else None, "text": q.full_text, "options": q.options,
             "target_time_sec": cfg.target_time({}, topic.section_key if topic else "", q.difficulty,
                                                q.expected_time_sec)}
 

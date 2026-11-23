@@ -381,10 +381,10 @@ export function createMockAiApi(latencyMs = 400): AiApi {
         exam: 'SSC CGL Tier 1', average_score_percent_last_3: 61, prepmitra_test_takers: 4820, expected_rank_band: [1350, 1900], percentile: 68.4,
         last_year_cutoff_percent: 67, gap_to_cutoff_points: 12, weak_topics: ['Time and work', 'Seating arrangement', 'Error spotting'],
         ai: {
-          explanation: 'At 61% you sit around the 68th percentile of PrepMitra test-takers. Last year’s cutoff needs about 6 percentage points (12 marks) more.',
+          explanation: 'At 61% you sit around the 68th percentile of PrepMithra test-takers. Last year’s cutoff needs about 6 percentage points (12 marks) more.',
           next_steps: ['Fix Time and work: worth ~4 marks', 'Attempt seating sets last: saves ~5 minutes', 'Revise error-spotting rules weekly'],
         },
-        note: 'Estimated from PrepMitra mocks only; the real rank depends on the official paper and normalisation.',
+        note: 'Estimated from PrepMithra mocks only; the real rank depends on the official paper and normalisation.',
       };
     },
     async mistakeSummary(): Promise<MistakeSummary> {

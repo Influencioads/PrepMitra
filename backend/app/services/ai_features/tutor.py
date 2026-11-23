@@ -1,7 +1,7 @@
 """AI Tutor Deep Dive (feature 7) and Ask Mitra Tutor Chat (feature 8).
 
 Deep dives are cached per question, mode and language, so the second student who opens the same question gets it
-from the store; the student's credit is still used (they get the full product), but PrepMitra pays nothing.
+from the store; the student's credit is still used (they get the full product), but PrepMithra pays nothing.
 - smart: GLM-4.6 (1 Smart credit)    - master: Claude Sonnet 5.5 (1 Master credit)    - ultra: Tier 0 (1 Ultra credit)
 
 Ask Mitra remembers the student's persona and last 3 mock summaries, keeps the last 10 turns, answers in the
@@ -39,13 +39,13 @@ DEEP_DIVE_SCHEMA = _obj({
 })
 CHAT_SCHEMA = _obj({"reply": S, "follow_ups": A(S), "on_topic": {"type": "boolean"}, "distress": {"type": "boolean"}})
 
-DEEP_DIVE_SYSTEM = ("You are PrepMitra's AI Tutor for Indian competitive exams. Build a deep dive on one tough "
+DEEP_DIVE_SYSTEM = ("You are PrepMithra's AI Tutor for Indian competitive exams. Build a deep dive on one tough "
                     "question: a one-page visual note (a Mermaid flowchart or a small table, valid syntax), the "
                     "concept explained from first principles one idea per line, the trap that causes the mistake, "
                     "why students get it wrong, a 'never again' checklist, the worked solution, the fastest shortcut, "
                     "and exactly 3 practice questions from easy to exam-hard with 4 options keyed A-D. "
                     + engine.COACH_RULES)
-CHAT_SYSTEM = ("You are Mitra, a friendly AI tutor in the PrepMitra exam-prep app. You know the student's learning "
+CHAT_SYSTEM = ("You are Mitra, a friendly AI tutor in the PrepMithra exam-prep app. You know the student's learning "
                "profile and recent mocks (given as data). Teach step by step, check understanding with a question, "
                "keep replies under 180 words unless asked for more. Set on_topic false (and reply with a polite "
                "redirect) for requests unrelated to exam preparation. Set distress true if the student sounds "
@@ -65,7 +65,7 @@ def _question_source(db: Session, user: User, question_id, solution_id, text, op
         opts = [{"key": o["key"], "text": o["text"]} for o in q.options or []]
         ans = q.correct_answer.get("value") if isinstance(q.correct_answer, dict) else ""
         ans = ",".join(ans) if isinstance(ans, list) else str(ans or "")
-        return q.text, opts, ans, f"q:{q.id}"
+        return q.full_text, opts, ans, f"q:{q.id}"
     if solution_id:
         s = db.get(Solution, solution_id)
         if s is None or s.status != "live":

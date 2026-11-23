@@ -1,4 +1,4 @@
-/* PrepMitra AI service worker: installable app + offline fallback.
+/* PrepMithra service worker: installable app + offline fallback.
    - Hashed build assets and icons: cache-first (file names change on every release).
    - Page navigations: network-first, falling back to the cached app shell when offline.
    - API calls (/v1/...) and other origins are never cached. */

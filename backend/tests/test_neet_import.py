@@ -28,6 +28,15 @@ def test_neet_import_builds_official_pattern_and_is_idempotent(db):
     rows = list(db.scalars(select(Question).where(Question.exam_id == exam.id)))
     assert all(r.status == "draft" and r.source == "bank" for r in rows)
     assert {section_of[r.topic_id] for r in rows} == {"physics", "chemistry", "botany", "zoology"}
+    # the official syllabus comes with it: chapters with NMC units and Chemistry branches, topics with IDs, a version
+    assert report["syllabus"] == {"chapters": 71, "topics": 343}
+    assert report["syllabus_version"].endswith("(provisional for NEET (UG) 2027)")
+    assert report["syllabus_years"] == ["NEET (UG) 2026: official", "NEET (UG) 2027: provisional"]
+    assert all(r.subtopic_id is not None for r in rows)  # every bank question maps to a syllabus topic
+    chem = {t.name: t for t in db.scalars(select(Topic).where(Topic.exam_id == exam.id, Topic.section_key == "chemistry"))}
+    assert (chem["Atomic Structure"].branch, chem["Coordination Compounds"].branch, chem["Hydrocarbons"].branch) == \
+        ("Physical", "Inorganic", "Organic")
+    assert "duplicate_text" not in report["flagged"]  # same stem + same options would be flagged (not deleted)
     sample = next(r for r in rows if r.generation_meta["bank_id"] == "NEET_ZOO_000005")
     assert sample.correct_answer == {"value": "D"} and sample.generation_meta["format"] == "assertion_reason"
 

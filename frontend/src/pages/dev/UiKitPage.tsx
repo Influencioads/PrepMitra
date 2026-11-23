@@ -85,7 +85,7 @@ export function UiKitPage() {
     <div className="container-page space-y-14 py-10">
       <header className="space-y-3">
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">Internal · Design reference</p>
-        <h1 className="text-4xl font-extrabold">PrepMitra UI kit</h1>
+        <h1 className="text-4xl font-extrabold">PrepMithra UI kit</h1>
         <p className="max-w-2xl text-muted">All shared components with their real styles. Use these instead of one-off styles when building screens. Resize the window to check the phone layout.</p>
         <nav aria-label="UI kit sections" className="flex flex-wrap gap-2 pt-2 text-sm">
           {['colours', 'type', 'buttons', 'forms', 'cards', 'feedback', 'overlays', 'header', 'exam', 'paper'].map((s) => (

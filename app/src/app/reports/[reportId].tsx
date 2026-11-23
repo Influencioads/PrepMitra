@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { QuestionOutcome } from '@prepmitra/shared';
-import { DISCLAIMERS, formatDate, formatDuration, formatMarks, getExamById, getQuestionById } from '@prepmitra/shared';
+import { DISCLAIMERS, formatDate, formatDuration, formatMarks, formatPercentile, getExamById, getQuestionById } from '@prepmitra/shared';
 import {
   AppText, Badge, Button, Card, CardHeader, Chip, DemoBadge, EmptyState, Notice, ProgressBar, ScoreRing, Screen, SegmentedControl, toast,
 } from '@/components';
@@ -75,7 +75,7 @@ export default function ReportScreen() {
         <View style={styles.flex}>
           <AppText variant="h3" numberOfLines={2}>{report.examTitle}</AppText>
           <AppText variant="small">{formatDate(report.createdAt)} · {formatDuration(report.timeTakenSec)}</AppText>
-          <AppText variant="smallStrong">{r.score}/{r.maxScore} · {r.accuracy}% accuracy · {report.percentile} %ile</AppText>
+          <AppText variant="smallStrong">{r.score}/{r.maxScore} · {r.accuracy}% accuracy · {formatPercentile(report.percentile)} %ile</AppText>
           <DemoBadge label="Demo analysis" />
         </View>
       </View>

@@ -8,7 +8,7 @@ const SECTIONS: LegalSection[] = [
     title: 'Agreement',
     body: (
       <p>
-        These Terms of Use govern your use of the PrepMitra AI website and apps, operated by [Company legal name], [Registered
+        These Terms of Use govern your use of the PrepMithra website and apps, operated by [Company legal name], [Registered
         address]. By creating an account you confirm that you are at least 18 years old and agree to these terms and our{' '}
         <Link to="/privacy" className="font-medium text-primary hover:underline">Privacy policy</Link>.
       </p>
@@ -19,7 +19,7 @@ const SECTIONS: LegalSection[] = [
     title: 'The service',
     body: (
       <>
-        <p>PrepMitra AI provides practice mock exams, mock interviews and personalised performance reports for exam aspirants and job seekers.</p>
+        <p>PrepMithra provides practice mock exams, mock interviews and personalised performance reports for exam aspirants and job seekers.</p>
         <p><b>No affiliation:</b> {DISCLAIMERS.examAffiliation}</p>
         <p>Mock tests follow publicly known exam patterns. We do not guarantee any score, rank, selection or job offer.</p>
       </>
@@ -90,7 +90,7 @@ const SECTIONS: LegalSection[] = [
   {
     id: 'ip',
     title: 'Intellectual property',
-    body: <p>All content on PrepMitra AI, including questions, explanations, designs and software, belongs to [Company legal name] or its licensors. Your answers, resume and interview responses remain yours; you allow us to use them only to provide and improve the service as described in the Privacy policy.</p>,
+    body: <p>All content on PrepMithra, including questions, explanations, designs and software, belongs to [Company legal name] or its licensors. Your answers, resume and interview responses remain yours; you allow us to use them only to provide and improve the service as described in the Privacy policy.</p>,
   },
   {
     id: 'liability',
@@ -113,8 +113,8 @@ export function TermsPage() {
   return (
     <LegalDoc
       title="Terms of use"
-      description="The rules for using PrepMitra AI mock exams, mock interviews and credits."
-      metaDescription="PrepMitra AI terms of use: AI-generated content notice, credits and payments, fair use, and no affiliation with any exam-conducting body."
+      description="The rules for using PrepMithra mock exams, mock interviews and credits."
+      metaDescription="PrepMithra terms of use: AI-generated content notice, credits and payments, fair use, and no affiliation with any exam-conducting body."
       sections={SECTIONS}
     />
   );

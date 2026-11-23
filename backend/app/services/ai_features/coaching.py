@@ -228,7 +228,7 @@ def _bank(db: Session, topic_id: int, n: int, exclude=()) -> list[Question]:
 
 
 def _q_public(q: Question, with_solution: bool) -> dict:
-    out = {"question_id": str(q.id), "text": q.text, "options": q.options}
+    out = {"question_id": str(q.id), "text": q.full_text, "options": q.options}
     if with_solution:
         out |= {"answer": (q.correct_answer or {}).get("value"), "explanation": q.explanation}
     return out

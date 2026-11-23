@@ -23,7 +23,7 @@ function upsertMeta(attr: 'name' | 'property', key: string, content: string): ()
 export function useDocumentTitle(title: string, description?: string) {
   useEffect(() => {
     const prev = document.title;
-    const full = title ? `${title} · PrepMitra AI` : 'PrepMitra AI';
+    const full = title ? `${title} · PrepMithra` : 'PrepMithra';
     document.title = full;
     const restorers: (() => void)[] = [upsertMeta('property', 'og:title', full)];
     if (description) {

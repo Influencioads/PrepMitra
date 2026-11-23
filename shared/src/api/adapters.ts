@@ -1,5 +1,5 @@
 /**
- * Adapters between the PrepMitra FastAPI backend (`backend/`, snake_case JSON) and the
+ * Adapters between the PrepMithra FastAPI backend (`backend/`, snake_case JSON) and the
  * frontend types in `types/core.ts`. Pure functions only, shared by the website and the
  * mobile app. Backend shapes: docs/backend/API.md and http://localhost:8000/docs.
  *
@@ -9,7 +9,7 @@
 import type {
   Answer, AppNotification, Attempt, CreditLedgerEntry, CreditReason, DayPlan, Difficulty, Exam, ExamCategory, ExamReport,
   InterviewReport, InterviewRole, InterviewScores, InterviewSession, InterviewStage, LanguageCode, Loophole, NotificationType,
-  Allowances, Plan, PlanGroup, PlanPeriod, Question, QuestionOutcome, QuestionReviewItem, QuestionStatusAdmin, QuestionState, QuestionType, ScoreResult, SharedReport, ShortcutItem, Subject, User,
+  Allowances, Plan, PlanGroup, PlanPeriod, Question, QuestionOutcome, QuestionReviewItem, QuestionStatusAdmin, QuestionState, QuestionType, ScoreResult, SharedReport, ShortcutItem, Stimulus, Subject, User,
   UserProfile, UserSettings, WeaknessItem,
 } from '../types/core';
 import type { AdminOrder, AdminQuestion, AdminUserRecord, ReviewItem, ReviewReason } from '../types/admin';
@@ -351,7 +351,16 @@ export function answerToBackend(a: Answer | undefined, type: QuestionType): stri
   return type === 'multiple' ? ids : ids[0]!;
 }
 
-function paperQuestion(q: Json, attemptLang: string): Question {
+/** {id: stimulus} from an attempt or review body (sets are sent once and referenced by stimulus_id). */
+function stimuliOf(body: Json): Record<string, Stimulus> {
+  const out: Record<string, Stimulus> = {};
+  for (const [id, s] of Object.entries((body?.stimuli ?? {}) as Record<string, Json>)) {
+    out[id] = { id, type: s.type, title: s.title ?? '', content: s.content ?? '', chart: s.chart ?? null, solution: s.solution || undefined };
+  }
+  return out;
+}
+
+function paperQuestion(q: Json, attemptLang: string, stimuli: Record<string, Stimulus> = {}): Question {
   const local = q.content ?? {};
   const en = q.content_en ?? (attemptLang === 'en' ? local : null);
   const base = en ?? local; // English is the base text; the attempt language is a translation
@@ -368,6 +377,8 @@ function paperQuestion(q: Json, attemptLang: string): Question {
     explanation: '',
     expectedTimeSec: q.expected_time_sec ?? 60,
     translations,
+    stimulus: q.stimulus_id ? stimuli[q.stimulus_id] : undefined,
+    setPosition: q.set_position ?? undefined,
   };
 }
 
@@ -376,8 +387,9 @@ export function toAttempt(a: Json): { attempt: Attempt; questions: Question[] } 
   const sections: Record<string, Json> = Object.fromEntries((a.rules?.sections ?? []).map((s: Json) => [s.key, s]));
   const questions: Question[] = [];
   const states: Record<string, QuestionState> = {};
+  const stimuli = stimuliOf(a);
   const paper = (a.questions ?? []).map((q: Json) => {
-    const question = paperQuestion(q, a.language);
+    const question = paperQuestion(q, a.language, stimuli);
     questions.push(question);
     const answer = answerFromBackend(q.answer, question.type);
     states[q.question_id] = { visited: !!q.visited || !!answer, marked: !!q.marked_for_review, answer, timeSpentSec: q.time_spent_sec ?? 0 };
@@ -512,7 +524,7 @@ export function toExamReport(r: Json, ctx: ReportContext): ExamReport {
     result,
     timeTakenSec: an.total_time_sec ?? 0,
     durationSec: ctx.durationSec,
-    percentile: an.percentile ?? 0,
+    percentile: an.percentile ?? null,
     strengths: (rep.strengths ?? []).map((s: Json) => (typeof s === 'string' ? s : `${s.topic}: ${s.detail}`)),
     weaknesses,
     loopholes,
@@ -554,6 +566,7 @@ export function toSharedReport(d: Json): SharedReport {
 /** GET /v1/attempts/{id}/review → review items, plus full questions (answer key, explanation) for the live catalog. */
 export function toReview(body: Json): { items: QuestionReviewItem[]; questions: Question[] } {
   const questions: Question[] = [];
+  const stimuli = stimuliOf(body);
   const items = (body.questions ?? []).map((q: Json) => {
     const type = questionType(q.type);
     const question: Question = {
@@ -569,6 +582,8 @@ export function toReview(body: Json): { items: QuestionReviewItem[]; questions: 
       explanation: q.explanation ?? '',
       shortcut: q.shortcut ?? undefined,
       expectedTimeSec: q.expected_time_sec ?? 60,
+      stimulus: q.stimulus_id ? stimuli[q.stimulus_id] : undefined,
+      setPosition: q.set_position ?? undefined,
     };
     questions.push(question);
     const answer = answerFromBackend(q.your_answer, type);

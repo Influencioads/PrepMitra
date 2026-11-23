@@ -36,7 +36,7 @@ T = {  # reusable syllabus topic lists: (name, weightage)
     "ga": [("History", 2), ("Polity", 2), ("Geography", 2), ("Economy", 2), ("General science", 2),
            ("Current affairs", 2)],
     "banking_ga": [("Banking awareness", 2), ("Financial awareness", 2), ("Current affairs", 2)],
-    # Banking topic map (PrepMitra_Competitive_Examination_Guide.pdf, section 3.1).
+    # Banking topic map (PrepMithra_Competitive_Examination_Guide.pdf, section 3.1).
     "bank_quant": [("Simplification and approximation", 2), ("Number series", 2), ("Percentage", 1),
                    ("Ratio and proportion", 1), ("Average", 1), ("Profit, loss and discount", 1),
                    ("Simple and compound interest", 1), ("Partnership", 1), ("Mixture and alligation", 1),
@@ -115,7 +115,7 @@ def S(key, name, n, marks, neg, topics, types=None, mins=None):
 
 EXAMS = [
     dict(slug="mini-mock-general-aptitude", name="Free Mini Mock - General Aptitude", category="campus_hiring",
-         description="A free 30-minute mock with a full AI report, to see how PrepMitra works.", free=True,
+         description="A free 30-minute mock with a full AI report, to see how PrepMithra works.", free=True,
          duration=30, langs=ALL, sections=[S("quant", "Quantitative aptitude", 10, 1, 0.25, "quant"),
                                            S("reasoning", "Reasoning", 10, 1, 0.25, "reasoning"),
                                            S("english", "English", 10, 1, 0.25, "english")]),

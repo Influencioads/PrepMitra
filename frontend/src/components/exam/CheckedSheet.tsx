@@ -1,5 +1,5 @@
 import type { ExamReport } from '@prepmitra/shared';
-import { formatDate, formatDuration, formatMarks } from '@prepmitra/shared';
+import { formatDate, formatDuration, formatMarks, formatPercentile } from '@prepmitra/shared';
 import { Button, MarksLeak, MitraSays, PenNote, PenScore, Stamp } from '@/components/ui';
 import { cn } from '@/utils/cn';
 import { useT } from '@/i18n';
@@ -55,7 +55,7 @@ export function CheckedSheet({ report, studentName, onOpenPlan, className }: { r
           <PenScore score={formatMarks(r.score)} total={formatMarks(r.maxScore)} size="lg" />
           <div className="flex flex-col items-center gap-3">
             <p className="-rotate-6 font-hand text-2xl font-bold text-pen sm:text-3xl">{praise}</p>
-            <Stamp value={`${Math.round(report.percentile)}`} label={t('percentileEst')} />
+            <Stamp value={formatPercentile(report.percentile)} label={t('percentileEst')} />
           </div>
         </div>
         <p className="mt-5 text-base">

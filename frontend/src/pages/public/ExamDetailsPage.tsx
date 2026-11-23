@@ -70,7 +70,8 @@ export function ExamDetailsPage() {
     { label: t('colNegative'), value: negMax > 0 ? `−${negMax}` : t('none') },
   ];
   const start = (mode: 'mini' | 'full') => {
-    const dest = `/exams/${exam.id}/instructions${mode === 'mini' ? '?mode=mini' : ''}`;
+    // NEET: every test starts from the student's completed syllabus (setup screen asks first; full syllabus optional)
+    const dest = exam.category === 'medical' ? '/neet/test' : `/exams/${exam.id}/instructions${mode === 'mini' ? '?mode=mini' : ''}`;
     if (!user) navigate(`/login?redirect=${encodeURIComponent(dest)}`);
     else navigate(dest);
   };

@@ -181,7 +181,7 @@ def rank(db: Session, user: User, exam_id: uuid.UUID) -> dict:
     if not mine:
         raise AppError(409, "no_attempts", "Take a mock of this exam first.")
     my_pct = round(statistics.mean(a.score / a.max_score * 100 for a in mine), 1)
-    # Best score per student on this exam: the all-PrepMitra distribution.
+    # Best score per student on this exam: the all-PrepMithra distribution.
     best = db.execute(select(Attempt.user_id, func.max(Attempt.score / Attempt.max_score * 100))
                       .where(Attempt.exam_id == exam_id, Attempt.status == "scored", Attempt.max_score > 0)
                       .group_by(Attempt.user_id)).all()
@@ -207,7 +207,7 @@ def rank(db: Session, user: User, exam_id: uuid.UUID) -> dict:
                           prompt=wrap_data("rank_facts", str(facts)), facts=facts, text_fields=["explanation"],
                           ref_id=user.id, db=db)
     db.commit()
-    note = ("Rank is among PrepMitra test-takers on this exam, not the official exam. "
+    note = ("Rank is among PrepMithra test-takers on this exam, not the official exam. "
             + ("" if cutoff is not None else "Last year's cutoff is not set for this exam yet."))
     return facts | {"ai": words or {"explanation": "", "next_steps": []}, "note": note}
 

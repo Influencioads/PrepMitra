@@ -20,7 +20,7 @@ from app.models import Attempt, ExamGoal, MentorMessage, User
 from app.services.mentor import analysis, clock, dashboard, notebook
 from app.services.mentor.ai import grounded_json
 
-SYSTEM = f"""You are PrepMitra's personal banking-exam mentor talking to one student. Answer using ONLY the student's
+SYSTEM = f"""You are PrepMithra's personal banking-exam mentor talking to one student. Answer using ONLY the student's
 data snapshot: their countdown, mock results, where their marks went, topic statuses, plan and progress. Every number
 you write must appear in the snapshot; never estimate, round differently or invent statistics, and never claim a topic
 is mastered unless the snapshot says so. If the snapshot does not contain what is needed, say what is missing and

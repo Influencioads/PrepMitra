@@ -1,5 +1,5 @@
 /**
- * PrepMitra AI design tokens — single source of truth for brand values.
+ * PrepMithra design tokens — single source of truth for brand values.
  * Web: mirrored as CSS variables in frontend/src/styles/index.css (@theme).
  * Mobile: consumed directly by app/src/theme.
  */

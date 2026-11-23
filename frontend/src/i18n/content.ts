@@ -111,8 +111,8 @@ const HI: Record<string, string> = {
   'IT Placement': 'IT प्लेसमेंट',
 
   // ---- exam descriptions (API) ----
-  'A free 30-minute mock with a full AI report, to see how PrepMitra works.':
-    '30 मिनट का फ़्री मॉक, पूरी AI रिपोर्ट के साथ — देखें PrepMitra कैसे काम करता है।',
+  'A free 30-minute mock with a full AI report, to see how PrepMithra works.':
+    '30 मिनट का फ़्री मॉक, पूरी AI रिपोर्ट के साथ — देखें PrepMithra कैसे काम करता है।',
   'Placement-style aptitude test used by IT services companies (no negative marking).':
     'IT सर्विसेज़ कंपनियों का प्लेसमेंट-स्टाइल एप्टीट्यूड टेस्ट (कोई नेगेटिव मार्किंग नहीं)।',
   'Mock test based on the IBPS PO preliminary exam pattern.': 'IBPS PO प्रारंभिक परीक्षा पैटर्न पर आधारित मॉक टेस्ट।',

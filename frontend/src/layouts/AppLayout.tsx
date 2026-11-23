@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import {
-  Bell, BookOpen, BookX, Bot, CalendarDays, ClipboardList, Coins, CreditCard, LayoutDashboard, Menu, MessageCircle, MessageSquare,
-  Settings, TrendingUp, User, X, Sparkles, HelpCircle, GraduationCap, Gauge, FileText, Repeat, Wand2, Baby, KeyRound,
-} from 'lucide-react';
+import { Bell, BookOpen, BookX, Bot, CalendarDays, ClipboardList, Coins, CreditCard, LayoutDashboard, Menu, MessageCircle, MessageSquare, Settings, TrendingUp, User, X, Sparkles, HelpCircle, GraduationCap, Gauge, FileText, Repeat, Wand2, Baby, KeyRound, BookCheck } from 'lucide-react';
 import { getPlan, planShortName } from '@prepmitra/shared';
 import { Logo } from '@/components/ui';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
@@ -12,7 +9,7 @@ import { useSubscriptionStore, useUnreadCount } from '@/store';
 import { cn } from '@/utils/cn';
 import { useT } from '@/i18n';
 import { LanguageSwitcher } from '@/i18n/LanguageSwitcher';
-import { interviewsEnabled } from '@/config/launch';
+import { interviewsEnabled, isCategoryOpen } from '@/config/launch';
 import { layoutMessages } from '@/i18n/messages/layout';
 import { PageTransition } from '@/components/motion';
 
@@ -25,6 +22,7 @@ const NAV_GROUPS = [
       { to: '/interviews', label: 'navMockInterviews', icon: MessageSquare },
       { to: '/my-tests', label: 'navMyTests', icon: ClipboardList },
       { to: '/progress', label: 'navProgress', icon: TrendingUp },
+      { to: '/neet/syllabus', label: 'navNeetSyllabus', icon: BookCheck },
     ],
   },
   {
@@ -66,7 +64,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const t = useT(layoutMessages);
   return (
     <nav aria-label={t('appNav')} className="flex flex-col gap-6">
-      {NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => i.to !== '/interviews' || interviewsEnabled()) })).map((g) => (
+      {NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => (i.to !== '/interviews' || interviewsEnabled()) && (i.to !== '/neet/syllabus' || isCategoryOpen('medical'))) })).map((g) => (
         <div key={g.label}>
           <p className="px-3 text-xs font-semibold uppercase tracking-wider text-white/45">{t(g.label)}</p>
           <ul className="mt-2 space-y-0.5">

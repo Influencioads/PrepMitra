@@ -46,7 +46,7 @@ export function ExamResultPage() {
   const downloadPdf = report.isDemo
     ? async () => {
         const blob = await withExpanded(() => buildReportPdf(pageRef.current!));
-        await saveFile(`PrepMitra-${report.examId}-result.pdf`, blob);
+        await saveFile(`PrepMithra-${report.examId}-result.pdf`, blob);
       }
     : undefined;
 

@@ -328,7 +328,7 @@ export const MENTOR_NEEDS_BACKEND = 'MENTOR_NEEDS_BACKEND';
 
 function live() {
   if (USE_MOCK) {
-    throw mockError(0, MENTOR_NEEDS_BACKEND, 'The AI mentor works with your real results. Connect the app to the PrepMitra backend to use it.');
+    throw mockError(0, MENTOR_NEEDS_BACKEND, 'The AI mentor works with your real results. Connect the app to the PrepMithra backend to use it.');
   }
 }
 

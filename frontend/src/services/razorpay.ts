@@ -107,7 +107,7 @@ async function checkout(planId: PlanId, method: PaymentMethodLabel, opts: { simu
       order_id: order.gateway_order_id,
       amount: order.amount_paise,
       currency: order.currency,
-      name: 'PrepMitra AI',
+      name: 'PrepMithra',
       description: order.plan?.name,
       // Opens Razorpay on the method the student picked (they can still switch inside Razorpay).
       prefill: { ...order.checkout_options?.prefill, method: method === 'card' ? 'card' : method },

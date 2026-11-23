@@ -20,10 +20,12 @@ import logging
 from collections import Counter
 from pathlib import Path
 
+from datetime import date
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Exam, Question, Topic
+from app.models import Exam, Question, SyllabusSubtopic, SyllabusVersion, Topic
 from app.services.bank_import import DIFFICULTY, ensure_blueprint, question_fields
 
 log = logging.getLogger(__name__)
@@ -83,6 +85,78 @@ def ensure_topics(db: Session, exam: Exam, section: dict, taxonomy: dict) -> dic
     return out
 
 
+def ensure_syllabus_version(db: Session, exam: Exam, bank: Path) -> SyllabusVersion | None:
+    """Records the official syllabus per NEET exam year (docs/neet-bank/syllabus_version.json, "versions": one entry
+    per year). The entry marked "default" is the year new students prepare for (is_current). Returns that one."""
+    path = bank / "syllabus_version.json"
+    if not path.exists():
+        return None
+    meta = json.loads(path.read_text(encoding="utf-8"))
+    entries = meta.get("versions") or [meta | {"default": True}]  # old single-version file
+    if not any(e.get("default") for e in entries):
+        entries[-1]["default"] = True
+    for other in db.scalars(select(SyllabusVersion).where(SyllabusVersion.exam_id == exam.id)):
+        other.is_current = False
+    default = None
+    for e in entries:
+        fields = {"label": e["label"], "applies_to": e["applies_to"], "status": e["status"],
+                  "source_url": e["source_url"], "academic_year": e.get("academic_year"),
+                  "notification_date": date.fromisoformat(e["notification_date"]) if e.get("notification_date") else None,
+                  "verified_on": date.fromisoformat(e["verified_on"]) if e.get("verified_on") else None,
+                  "note": e.get("note", "")}
+        row = db.scalar(select(SyllabusVersion).where(SyllabusVersion.exam_id == exam.id,
+                                                      SyllabusVersion.applies_to == e["applies_to"]))
+        if row is None:
+            row = SyllabusVersion(exam_id=exam.id, **fields)
+            db.add(row)
+        else:
+            for k, v in fields.items():
+                setattr(row, k, v)
+        row.is_current = bool(e.get("default"))
+        if row.is_current:
+            default = row
+    db.flush()
+    return default
+
+
+def ensure_syllabus(db: Session, exam: Exam, taxonomy: dict, topics: dict[str, dict[str, int]],
+                    branches: dict[str, list[str]]) -> dict[tuple[int, str], int]:
+    """Chapters (Topic rows) get their NMC unit, Chemistry branch, order and active flag; every syllabus topic under
+    a chapter gets a stable SyllabusSubtopic row. Chapters and topics no longer in the syllabus are deactivated, not
+    deleted. Returns {(chapter id, topic name): subtopic id}."""
+    branch_of = {unit: b for b, units in (branches or {}).items() for unit in units}
+    in_syllabus: set[int] = set()
+    out: dict[tuple[int, str], int] = {}
+    pos = 0
+    for subj in taxonomy["subjects"]:
+        section = subj["section_key"]
+        for t in subj["topics"]:
+            pos += 1
+            topic_id = topics.get(section, {}).get(t["topic"])
+            if topic_id is None:
+                continue
+            chapter = db.get(Topic, topic_id)
+            chapter.unit_code, chapter.position, chapter.active = t["nmc_unit"], pos, True
+            chapter.branch = branch_of.get(t["nmc_unit"]) if subj["subject"] == "Chemistry" else None
+            in_syllabus.add(topic_id)
+            have = {s.name: s for s in db.scalars(select(SyllabusSubtopic).where(SyllabusSubtopic.topic_id == topic_id))}
+            for i, name in enumerate(t["subtopics"], start=1):
+                row = have.pop(name, None)
+                if row is None:
+                    row = SyllabusSubtopic(topic_id=topic_id, name=name)
+                    db.add(row)
+                row.position, row.active = i, True
+                db.flush()
+                out[(topic_id, name)] = row.id
+            for gone in have.values():  # dropped from the official syllabus: keep for history, never serve
+                gone.active = False
+    for t in db.scalars(select(Topic).where(Topic.exam_id == exam.id)):
+        if t.id not in in_syllabus:
+            t.active = False
+    db.flush()
+    return out
+
+
 def neet_fields(q: dict, status: str) -> dict:
     """Banking field mapping plus the NEET-only bits (stem format, NCERT reference)."""
     fields = question_fields(q, status)
@@ -107,6 +181,16 @@ def run(db: Session, bank: Path, status: str, publish: bool, dry_run: bool) -> d
     topic_ids = {k: list(v.values()) for k, v in topics.items()}
     report["blueprint_activated"] = ensure_blueprint(db, exam, bp_stage, topic_ids, mix=MIX, instructions=INSTRUCTIONS)
 
+    version = ensure_syllabus_version(db, exam, bank)
+    report["syllabus_version"] = None if version is None else f"{version.label} ({version.status} for {version.applies_to})"
+    report["syllabus_years"] = [f"{v.applies_to}: {v.status}" for v in db.scalars(
+        select(SyllabusVersion).where(SyllabusVersion.exam_id == exam.id).order_by(SyllabusVersion.applies_to))]
+    branches = json.loads((bank / "syllabus_version.json").read_text(encoding="utf-8")).get("chemistry_branches", {})         if (bank / "syllabus_version.json").exists() else {}
+    subtopic_ids = ensure_syllabus(db, exam, taxonomy, topics, branches)
+    report["syllabus"] = {"chapters": len({k[0] for k in subtopic_ids}), "topics": len(subtopic_ids)}
+    flagged: dict[str, list[str]] = {"no_syllabus_topic": [], "duplicate_text": []}
+    seen_text: dict[str, str] = {}
+
     section_of = {subj: s["section_key"] for s in stage["sections"] for subj in s["subjects"]}
     have = {(r.generation_meta or {}).get("bank_id"): r
             for r in db.scalars(select(Question).where(Question.exam_id == exam.id, Question.source == "bank"))}
@@ -115,7 +199,15 @@ def run(db: Session, bank: Path, status: str, publish: bool, dry_run: bool) -> d
         if topic_id is None or q["difficulty"] not in DIFFICULTY:
             report["skipped"][f"no topic {q['subject']}/{q['topic']}"] += 1
             continue
-        fields = neet_fields(q, status) | {"topic_id": topic_id}
+        subtopic_id = subtopic_ids.get((topic_id, q.get("subtopic")))
+        if subtopic_id is None:
+            flagged["no_syllabus_topic"].append(q["question_id"])  # stays out of syllabus-based tests
+        # same stem AND same options: a reused stem ("Which is the strongest acid?") with new options is not a copy
+        key = " ".join((q["question_text"] + " || " + " | ".join(o["text"] for o in q["options"])).lower().split())
+        if key in seen_text:
+            flagged["duplicate_text"].append(f"{q['question_id']} = {seen_text[key]}")  # flagged, not deleted
+        seen_text.setdefault(key, q["question_id"])
+        fields = neet_fields(q, status) | {"topic_id": topic_id, "subtopic_id": subtopic_id}
         row = have.get(q["question_id"])
         if row is None:
             db.add(Question(exam_id=exam.id, **fields))
@@ -135,6 +227,7 @@ def run(db: Session, bank: Path, status: str, publish: bool, dry_run: bool) -> d
     report["questions"] = dict(report["questions"])
     report["skipped"] = dict(report["skipped"])
     report["bank_questions"] = len(questions)
+    report["flagged"] = {k: v for k, v in flagged.items() if v}
     return report
 
 

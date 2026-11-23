@@ -61,7 +61,7 @@ ROUTER_SYSTEM = ("You triage a student's doubt for an Indian competitive-exam pr
                  "questions an exam candidate would study (aptitude, reasoning, English, general awareness, banking, "
                  "school subjects in exam syllabi). subject: math for quantitative or logical reasoning, verbal for "
                  "English/language, gk for facts. topic: a short syllabus topic name. " + engine.COACH_RULES)
-SOLVE_SYSTEM = ("You are PrepMitra's doubt solver for Indian competitive exams. Solve the question correctly first, "
+SOLVE_SYSTEM = ("You are PrepMithra's doubt solver for Indian competitive exams. Solve the question correctly first, "
                 "then teach it. steps: short numbered reasoning. shortcut: the fastest legitimate exam method. "
                 "memory_hook: a mnemonic, rhyme, story or analogy from daily Indian life. real_life_example: one "
                 "concrete everyday example. common_trap: the mistake most students make here. practice_question: one "

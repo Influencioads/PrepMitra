@@ -22,7 +22,14 @@ from app.models.catalog import (
     Question,
     QuestionGenerationLog,
     QuestionTranslation,
+    Stimulus,
     Topic,
+)
+from app.models.syllabus import (
+    StudentCompletedTopic,
+    StudentSyllabusProgress,
+    SyllabusSubtopic,
+    SyllabusVersion,
 )
 from app.models.mentor import (
     ExamGoal,
@@ -51,7 +58,7 @@ __all__ = [
     "AdminUser", "AiLesson", "AiUsage", "AnalyticsEvent", "Attempt", "AttemptAnswer", "AuditLog",
     "Consent", "CreditLedger", "DeviceToken", "FeatureUse", "Exam", "ExamBlueprint", "ExamGoal", "MentorInsight", "MentorMessage",
     "NotebookEntry", "NotificationPreference", "PracticeSession", "StudyTask", "Glossary", "InterviewRole", "InterviewSession",
-    "InterviewTurn", "Notification", "Order", "OtpCode", "Paper", "PaymentWebhookEvent", "Plan", "Question",
+    "InterviewTurn", "Notification", "Order", "OtpCode", "Paper", "PaymentWebhookEvent", "Plan", "Question", "Stimulus", "StudentCompletedTopic", "StudentSyllabusProgress", "SyllabusSubtopic", "SyllabusVersion",
     "QuestionGenerationLog", "QuestionReport", "QuestionTranslation", "RefreshToken", "Report",
     "SeenQuestion", "Subscription", "Topic", "User", "UserMistake", "UserProfile", "UserTopicMastery",
 ]

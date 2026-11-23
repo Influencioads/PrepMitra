@@ -38,7 +38,7 @@ export function AiHubPage() {
   const { data } = useAllowances();
   return (
     <div>
-      <PageHeader eyebrow={<span className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-primary"><BrainCircuit className="h-4 w-4" /> PrepMitra AI</span>}
+      <PageHeader eyebrow={<span className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-primary"><BrainCircuit className="h-4 w-4" /> PrepMithra</span>}
         title="AI study tools" description="Everything Mitra can do for you. Each tool shows what is left on your plan this month." />
       {data?.resetsAt && <p className="-mt-3 mb-5 text-xs text-muted">Monthly allowances reset on {formatDate(data.resetsAt)}. <Link to="/subscription" className="font-semibold text-primary hover:underline">Plans and top-ups</Link></p>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

@@ -47,6 +47,8 @@ const OnboardingPage = page(() => import('@/pages/auth/OnboardingPage'), 'Onboar
 const DashboardPage = page(() => import('@/pages/dashboard/DashboardPage'), 'DashboardPage');
 const MyTestsPage = page(() => import('@/pages/dashboard/MyTestsPage'), 'MyTestsPage');
 const ProgressPage = page(() => import('@/pages/dashboard/ProgressPage'), 'ProgressPage');
+const NeetSyllabusPage = page(() => import('@/pages/neet/NeetSyllabusPage'), 'NeetSyllabusPage');
+const NeetTestSetupPage = page(() => import('@/pages/neet/NeetTestSetupPage'), 'NeetTestSetupPage');
 const SubscriptionPage = page(() => import('@/pages/dashboard/SubscriptionPage'), 'SubscriptionPage');
 const NotificationsPage = page(() => import('@/pages/dashboard/NotificationsPage'), 'NotificationsPage');
 const ProfilePage = page(() => import('@/pages/dashboard/ProfilePage'), 'ProfilePage');
@@ -145,6 +147,8 @@ export const routes = [
           { path: '/exam-result/:reportId', element: <S><ExamResultPage /></S> },
           { path: '/reports/:reportId', element: <S><ReportPage /></S> },
           { path: '/progress', element: <S><ProgressPage /></S> },
+          { path: '/neet/syllabus', element: <S><RequireReadyProfile><NeetSyllabusPage /></RequireReadyProfile></S> },
+          { path: '/neet/test', element: <S><RequireReadyProfile><NeetTestSetupPage /></RequireReadyProfile></S> },
           { path: '/mentor', element: <S><MentorDashboardPage /></S> },
           { path: '/mentor/plan', element: <S><StudyPlanPage /></S> },
           { path: '/mentor/analysis/:attemptId', element: <S><MockAnalysisPage /></S> },

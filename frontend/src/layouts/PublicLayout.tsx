@@ -237,7 +237,7 @@ export function PublicFooter() {
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
         >
-          PrepMitra
+          PrepMithra
         </motion.p>
 
         <div className="mt-4 flex flex-col gap-3 border-t border-white/10 pt-5 text-xs text-chalk-text/60 md:flex-row md:items-center md:justify-between">

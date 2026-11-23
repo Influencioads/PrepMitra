@@ -1,6 +1,7 @@
 import type { Answer, Question } from '@prepmitra/shared';
 import { numericAnswerSchema } from '@prepmitra/shared';
 import { cn } from '@/utils/cn';
+import { RichText } from './RichText';
 import { useT } from '@/i18n';
 import { examMessages } from '@/i18n/messages/exam';
 
@@ -44,9 +45,7 @@ export function QuestionCard({ question, number, total, sectionName, marks, nega
         </span>
       </div>
 
-      <p className="mt-5 whitespace-pre-line text-base leading-relaxed text-ink sm:text-lg" lang={lang}>
-        {question.text}
-      </p>
+      <RichText text={question.text} lang={lang} className="mt-5" />
       {multiple && <p className="mt-2 text-sm text-muted">{t('multipleHint')}</p>}
 
       {question.type === 'numeric' ? (

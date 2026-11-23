@@ -22,6 +22,7 @@ from app.routers import (
     interviews,
     me,
     mentor,
+    neet,
     reports,
 )
 
@@ -121,5 +122,5 @@ def languages():
 
 for r in (auth.router, me.router, me.uploads, catalog.router, attempts.router, reports.router, interviews.router,
           billing.router, engagement.router, mentor.router, ai.router, ai.admin_router, admin_content.router,
-          admin_ops.router):
+          admin_ops.router, neet.router):
     app.include_router(r, prefix=settings.api_prefix)

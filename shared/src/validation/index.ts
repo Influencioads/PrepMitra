@@ -18,7 +18,7 @@ export const signupSchema = z.object({
   name: z.string().trim().min(2, 'Enter your full name').max(60, 'Name is too long'),
   phone: phoneSchema,
   email: z.union([z.literal(''), z.email('Enter a valid email address')]).optional(),
-  ageConfirmed: z.boolean().refine((v) => v, 'You must be 18 or older to use PrepMitra AI'),
+  ageConfirmed: z.boolean().refine((v) => v, 'You must be 18 or older to use PrepMithra'),
   consent: z.boolean().refine((v) => v, 'Please accept the terms and privacy policy'),
 });
 

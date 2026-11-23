@@ -9,7 +9,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          PrepMitra AI is operated by [Company legal name], a company registered in India with its office at [Registered address]
+          PrepMithra is operated by [Company legal name], a company registered in India with its office at [Registered address]
           (“we”, “us”). We are the Data Fiduciary for the personal data described here under the Digital Personal Data Protection
           Act, 2023 (“DPDP Act”).
         </p>
@@ -125,7 +125,7 @@ const SECTIONS: LegalSection[] = [
     title: 'Age requirement',
     body: (
       <p>
-        PrepMitra AI is for users aged 18 and above. We do not knowingly collect personal data from anyone under 18. If you believe a
+        PrepMithra is for users aged 18 and above. We do not knowingly collect personal data from anyone under 18. If you believe a
         minor has created an account, write to us and we will delete it.
       </p>
     ),
@@ -156,8 +156,8 @@ export function PrivacyPage() {
   return (
     <LegalDoc
       title="Privacy policy"
-      description="How PrepMitra AI collects, uses and protects your personal data under India’s Digital Personal Data Protection Act, 2023."
-      metaDescription="PrepMitra AI privacy policy: what data we collect, how AI uses it, storage in India, recruiter sharing off by default, and your rights under the DPDP Act 2023."
+      description="How PrepMithra collects, uses and protects your personal data under India’s Digital Personal Data Protection Act, 2023."
+      metaDescription="PrepMithra privacy policy: what data we collect, how AI uses it, storage in India, recruiter sharing off by default, and your rights under the DPDP Act 2023."
       sections={SECTIONS}
     />
   );

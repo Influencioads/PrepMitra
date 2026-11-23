@@ -44,6 +44,11 @@ class Attempt(TimestampMixin, Base):
     is_free_trial: Mapped[bool] = mapped_column(Boolean, default=False)
     tab_switch_count: Mapped[int] = mapped_column(Integer, default=0)
     anti_cheat_events: Mapped[list] = mapped_column(JSONType, default=list)
+    # Syllabus-based tests: {"test_type", "sections": [...], "duration_min", "difficulty", ...} replacing the exam
+    # blueprint's sections/duration for this attempt, and the coverage the paper was built from (kept even if the
+    # student later changes their progress).
+    config: Mapped[dict | None] = mapped_column(JSONType)
+    syllabus_snapshot: Mapped[dict | None] = mapped_column(JSONType)
 
     answers: Mapped[list["AttemptAnswer"]] = relationship(back_populates="attempt", cascade="all, delete-orphan")
 
