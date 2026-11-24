@@ -54,7 +54,7 @@ export const subscriptionService = {
       const order = (await http.post(API_ENDPOINTS.orders, { plan_code: planCodeFromId(planId), platform: Platform.OS === 'ios' ? 'ios' : 'android' })).data;
       // Backend without Razorpay keys (development): its mock gateway settles the order and adds the credits.
       if (order.mock) return toOrder((await http.post(`/v1/orders/${order.order_id}/mock-pay`)).data, planId, method);
-      throw mockError(501, 'CHECKOUT_UNAVAILABLE', 'In-app payments are coming soon. Please buy this plan on the PrepMitra website.');
+      throw mockError(501, 'CHECKOUT_UNAVAILABLE', 'In-app payments are coming soon. Please buy this plan on the PrepMithra website.');
     }
     const plan = PLANS.find((p) => p.id === planId);
     if (!plan) throw mockError(404, 'PLAN_NOT_FOUND', 'This plan is no longer available.');

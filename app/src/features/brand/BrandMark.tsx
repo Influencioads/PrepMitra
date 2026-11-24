@@ -16,7 +16,7 @@ export function BrandMark({ size = 48, showName = true, inverted = false }: { si
       </View>
       {showName ? (
         <AppText style={{ fontSize: size * 0.46, fontWeight: '800', color: inverted ? colors.white : colors.text }}>
-          PrepMitra <AppText style={{ fontSize: size * 0.46, fontWeight: '800', color: inverted ? '#F6C9A6' : colors.primary }}>AI</AppText>
+          Prep<AppText style={{ fontSize: size * 0.46, fontWeight: '800', color: inverted ? '#F6C9A6' : colors.primary }}>Mithra</AppText>
         </AppText>
       ) : null}
     </View>

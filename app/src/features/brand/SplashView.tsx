@@ -7,7 +7,7 @@ import { BrandMark } from './BrandMark';
 /** Shown while persisted stores rehydrate from AsyncStorage. */
 export function SplashView() {
   return (
-    <View style={styles.wrap} accessibilityLabel="Loading PrepMitra AI" accessibilityRole="progressbar">
+    <View style={styles.wrap} accessibilityLabel="Loading PrepMithra" accessibilityRole="progressbar">
       <BrandMark size={56} inverted />
       <AppText variant="small" color="#F3DCC8" align="center">{APP_TAGLINE}</AppText>
       <ActivityIndicator color={colors.white} style={styles.spinner} />

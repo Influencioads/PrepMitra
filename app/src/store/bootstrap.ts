@@ -27,7 +27,7 @@ export function signInWithDemoData(session: AuthSession) {
         {
           id: 'welcome',
           type: 'system',
-          title: 'Welcome to PrepMitra AI',
+          title: 'Welcome to PrepMithra',
           read: false,
           createdAt: new Date().toISOString(),
           body: 'Your free 30-minute mini mock is ready. Finish your profile and start practising.',

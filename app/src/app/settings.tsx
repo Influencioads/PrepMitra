@@ -53,7 +53,7 @@ export default function Settings() {
     if (key === 'shareWithRecruiters' && value) {
       Alert.alert(
         'Share results with recruiters?',
-        'Verified recruiters on PrepMitra AI could see your scores, percentiles and profile summary. You can turn this off at any time.',
+        'Verified recruiters on PrepMithra could see your scores, percentiles and profile summary. You can turn this off at any time.',
         [
           { text: 'Not now', style: 'cancel' },
           { text: 'I agree', onPress: () => applyPrivacy(key, true) },
