@@ -81,7 +81,8 @@ export function CountUp({ to, decimals = 0, prefix = '', suffix = '', className 
   const ref = useRef<HTMLSpanElement>(null);
   const seen = useInView(ref, { once: true, amount: 0.6 });
   const reduce = useReducedMotion();
-  const fmt = (v: number) => `${prefix}${v.toFixed(decimals)}${suffix}`;
+  // Indian digit grouping (10,000 · 1,00,000), fixed decimals.
+  const fmt = (v: number) => `${prefix}${v.toLocaleString('en-IN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${suffix}`;
   useEffect(() => {
     const el = ref.current;
     if (!el || !seen) return;

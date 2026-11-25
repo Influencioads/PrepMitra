@@ -15,6 +15,7 @@ import { Button, Checkbox, Input, LanguageSelector, Logo, Select } from '@/compo
 import { errorMessage, profileService } from '@/services';
 import { useAuthStore, useProfileStore } from '@/store';
 import { track } from '@/lib/analytics';
+import { safeNext } from '@/utils/safeNext';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useT, useUiLang, type UiLang } from '@/i18n';
 import { LanguageSwitcher } from '@/i18n/LanguageSwitcher';
@@ -199,7 +200,7 @@ export function OnboardingPage() {
       track('onboarding_completed', { targets: targets.targetExamIds.length + targets.targetRoleIds.length, language: userPatch.preferredLanguage, resume: false });
       saveDraft(null);
       toast.success(t('completeToast'));
-      navigate('/dashboard', { replace: true });
+      navigate(safeNext(new URLSearchParams(window.location.search).get('next')) ?? '/dashboard', { replace: true });
     } catch (e) {
       toast.error(errorMessage(e));
     } finally {

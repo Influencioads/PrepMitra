@@ -17,6 +17,8 @@ import { catalogMessages, categoryText } from '@/i18n/messages/catalog';
 import { PageTransition } from '@/components/motion';
 
 const NAV = [
+  { to: '/neet', key: 'navNeetLanding' },
+  { to: '/banking', key: 'navBankingLanding' },
   { to: '/exams', key: 'navExams' },
   { to: '/interviews', key: 'navInterviews' },
   { to: '/#features', key: 'navFeatures' },

@@ -56,7 +56,9 @@ export function VerifyOtpPage() {
       track(s.isNewUser ? 'signup_completed' : 'login', { method: 'phone' });
       if (pending.purpose === 'recovery') toast.success(t('recoveredToast'));
       else toast.success(s.isNewUser ? t('accountCreated') : t('welcomeBack', { name: s.user.name.split(' ')[0] }));
-      const dest = s.user.role === 'admin' ? '/admin/dashboard' : !s.user.onboardingComplete ? '/onboarding' : pending.redirectTo ?? '/dashboard';
+      // New students finish onboarding first; it then sends them on to where they were going.
+      const onboarding = pending.redirectTo ? `/onboarding?next=${encodeURIComponent(pending.redirectTo)}` : '/onboarding';
+      const dest = s.user.role === 'admin' ? '/admin/dashboard' : !s.user.onboardingComplete ? onboarding : pending.redirectTo ?? '/dashboard';
       navigate(dest, { replace: true });
     } catch (e) {
       setError(errorMessage(e));

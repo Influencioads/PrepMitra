@@ -8,6 +8,7 @@ export const homeMessages = defineMessages({
   en: {
     heroFor: 'for SSC · Banking · Railways · CAT · Placements',
     heroForBanking: 'for IBPS · SBI · RRB bank exams',
+    heroForNeetBanking: 'for NEET (UG) · IBPS · SBI · RRB bank exams',
     heroLine1: 'Practise with AI.',
     heroLine2: 'Fix mistakes.',
     heroLine3: 'Clear the cut-off.',
@@ -158,6 +159,7 @@ export const homeMessages = defineMessages({
   hi: {
     heroFor: 'SSC · बैंकिंग · रेलवे · CAT · प्लेसमेंट के लिए',
     heroForBanking: 'IBPS · SBI · RRB बैंक परीक्षाओं के लिए',
+    heroForNeetBanking: 'NEET (UG) · IBPS · SBI · RRB बैंक परीक्षाओं के लिए',
     heroLine1: 'AI के साथ अभ्यास करें।',
     heroLine2: 'गलतियाँ सुधारें।',
     heroLine3: 'कट-ऑफ़ पार करें।',

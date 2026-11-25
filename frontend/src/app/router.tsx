@@ -27,6 +27,8 @@ const S = ({ children }: { children: ReactNode }) => <Suspense fallback={<Fallba
 
 // Public
 const LandingPage = page(() => import('@/pages/public/LandingPage'), 'LandingPage');
+const NeetLandingPage = page(() => import('@/pages/public/ExamLandingPages'), 'NeetLandingPage');
+const BankingLandingPage = page(() => import('@/pages/public/ExamLandingPages'), 'BankingLandingPage');
 const ExamCatalogPage = page(() => import('@/pages/public/ExamCatalogPage'), 'ExamCatalogPage');
 const ExamDetailsPage = page(() => import('@/pages/public/ExamDetailsPage'), 'ExamDetailsPage');
 const SharedReportPage = page(() => import('@/pages/public/SharedReportPage'), 'SharedReportPage');
@@ -109,6 +111,8 @@ export const routes = [
         element: <PublicLayout />,
         children: [
           { path: '/', element: <S><LandingPage /></S> },
+          { path: '/neet', element: <S><NeetLandingPage /></S> },
+          { path: '/banking', element: <S><BankingLandingPage /></S> },
           { path: '/pricing', element: <S><PricingPage /></S> },
           { path: '/ui-kit', element: <S><UiKitPage /></S> },
           { path: '/privacy', element: <S><PrivacyPage /></S> },

@@ -10,6 +10,7 @@ import { RecaptchaSlot } from '@/components/common/RecaptchaSlot';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useT } from '@/i18n';
 import { authMessages } from '@/i18n/messages/auth';
+import { safeNext } from '@/utils/safeNext';
 
 export function SignupPage() {
   const t = useT(authMessages);
@@ -17,6 +18,8 @@ export function SignupPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const plan = params.get('plan');
+  // Exam landing pages send "?next=/neet/syllabus" etc. so the student lands back on their exam.
+  const next = safeNext(params.get('next'));
   const setPending = useAuthStore((s) => s.setPending);
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<SignupInput>({
     resolver: zodResolver(signupSchema),
@@ -32,7 +35,7 @@ export function SignupPage() {
         purpose: 'signup',
         signup: { name: data.name, email: data.email || undefined },
         demoCode: res.demoCode,
-        redirectTo: plan ? `/subscription?plan=${plan}` : undefined,
+        redirectTo: plan ? `/subscription?plan=${plan}` : next,
       });
       navigate('/verify-otp');
     } catch (e) {

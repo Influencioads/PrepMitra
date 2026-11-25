@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpenCheck, CalendarDays, CircleMinus, Gift, Lock, Plus } from 'lucide-react';
+import { ArrowRight, BookOpenCheck, CalendarDays, CircleMinus, Gift, Lock } from 'lucide-react';
 import type { ExamCategory } from '@prepmitra/shared';
 import { EXAM_CATEGORIES } from '@prepmitra/shared';
 import { AppIcon, ButtonLink, HandEyebrow, MarksLeak, PenNote, StickyNote } from '@/components/ui';
@@ -11,7 +11,9 @@ import { CutoffMeter } from '@/components/marketing/CutoffMeter';
 import { ExamDial } from '@/components/marketing/ExamDial';
 import { AiToolsShowcase } from '@/components/marketing/AiToolsShowcase';
 import { DrawnArrow, FloatingBubbles, Magnetic, PenUnderline, TiltCard, TypingDots, WordsReveal } from '@/components/marketing/HomeFx';
-import { AnimatePresence, CountUp, Reveal, motion, useScroll, useSpring } from '@/components/motion/landing';
+import { CountUp, Reveal, motion } from '@/components/motion/landing';
+import { BubbleCta, FaqItem, HERO, ScrollProgress } from '@/components/marketing/LandingKit';
+import { ExamChooser } from '@/pages/public/ExamLandingPages';
 import { usePlans } from '@/hooks/usePlans';
 import { useAuthStore } from '@/store';
 import { examService, interviewService } from '@/services';
@@ -49,88 +51,6 @@ const CHAT = { hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transiti
 
 const FAQS: { q: HomeKey; a: HomeKey }[] = [1, 2, 3, 4, 5, 6].map((n) => ({ q: `faq${n}q` as HomeKey, a: `faq${n}a` as HomeKey }));
 
-/** Filled-bubble call to action: the first OMR bubble a student fills. */
-const MotionLink = motion.create(Link);
-
-function BubbleCta({ to, children, tone = 'saffron', className }: { to: string; children: string; tone?: 'saffron' | 'marigold'; className?: string }) {
-  return (
-    <MotionLink
-      whileTap={{ scale: 0.97, y: 2 }}
-      to={to}
-      className={cn(
-        'group relative inline-flex min-h-16 items-center gap-3 overflow-hidden rounded-[20px] py-2.5 pl-2.5 pr-6 text-base font-extrabold transition-transform hover:-translate-y-0.5 sm:text-lg',
-        tone === 'saffron' ? 'bg-primary text-white shadow-[0_6px_0_#8A2E07]' : 'bg-accent text-chalk-deep shadow-[0_6px_0_#A6370A]',
-        className,
-      )}
-    >
-      <motion.span
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/4 skew-x-[-20deg] bg-white/25"
-        animate={{ x: ['0%', '600%'] }}
-        transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 3.2, ease: 'easeInOut' }}
-      />
-      <span className={cn('relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[3px]', tone === 'saffron' ? 'border-white' : 'border-chalk-deep')} aria-hidden>
-        <span className={cn('h-6 w-6 scale-75 rounded-full transition-transform group-hover:scale-100', tone === 'saffron' ? 'bg-white' : 'bg-chalk-deep')} />
-      </span>
-      <span className="relative">{children}</span>
-    </MotionLink>
-  );
-}
-
-/** Thin saffron bar at the top that fills as you scroll the page. */
-function ScrollProgress() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
-  return <motion.div className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-primary" style={{ scaleX }} aria-hidden />;
-}
-
-const HERO = (delay: number) => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const, delay } });
-
-/** FAQ row that opens and closes smoothly (button + region, keyboard friendly). The open row gets a saffron margin bar. */
-function FaqItem({ q, a, open, onToggle, id, index }: { q: string; a: string; open: boolean; onToggle: () => void; id: string; index: number }) {
-  return (
-    <div className={cn('relative rounded-2xl transition-colors duration-300', open ? 'bg-card shadow-hard-sm ring-[1.5px] ring-ink' : 'hover:bg-card/60')}>
-      {open && <motion.span layoutId="faq-bar" className="absolute inset-y-4 left-0 w-1 rounded-full bg-primary" transition={{ type: 'spring', stiffness: 400, damping: 34 }} aria-hidden />}
-      <h3>
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-expanded={open}
-          aria-controls={`${id}-a`}
-          className="flex w-full items-center gap-4 px-5 py-5 text-left font-display text-lg font-bold sm:text-xl"
-        >
-          <span className={cn('font-hand text-base tabular-nums transition-colors', open ? 'text-primary' : 'text-subtle')} aria-hidden>{String(index + 1).padStart(2, '0')}</span>
-          <span className="flex-1">{q}</span>
-          <motion.span
-            animate={{ rotate: open ? 45 : 0, backgroundColor: open ? 'var(--color-primary)' : 'rgba(0,0,0,0)', color: open ? '#fff' : 'var(--color-ink)' }}
-            transition={{ duration: 0.2 }}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink"
-            aria-hidden
-          >
-            <Plus className="h-4 w-4" />
-          </motion.span>
-        </button>
-      </h3>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            id={`${id}-a`}
-            role="region"
-            key="a"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden"
-          >
-            <p className="px-5 pb-5 pl-[3.6rem] font-hand text-lg leading-relaxed text-ink/80">{a}</p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
-
 const STATS = [
   { Icon: BookOpenCheck, tile: 'bg-primary-soft text-primary', blob: 'bg-primary-soft', num: 'text-primary' },
   { Icon: CircleMinus, tile: 'bg-[#FCE7EC] text-pen', blob: 'bg-[#FCE7EC]', num: 'text-pen' },
@@ -161,6 +81,11 @@ export function LandingPage() {
     const open = openExamCategories();
     return open !== 'all' && open.length === 1 && open[0] === 'banking';
   })();
+  // NEET and banking are the open exams: the hero names both and the chooser below links their landing pages.
+  const neetAndBanking = (() => {
+    const open = openExamCategories();
+    return open !== 'all' && open.includes('banking') && open.includes('medical');
+  })();
   const plans = usePlans();
   const [faqOpen, setFaqOpen] = useState(0);
   const openMockCount = exams.filter((e) => isExamOpen(e)).length;
@@ -178,7 +103,7 @@ export function LandingPage() {
           className="rounded-none"
           heading={
             <>
-              <motion.p {...HERO(0)} className="font-hand text-lg text-marigold sm:text-xl">{bankingOnly ? t('heroForBanking') : t('heroFor')} —</motion.p>
+              <motion.p {...HERO(0)} className="font-hand text-lg text-marigold sm:text-xl">{neetAndBanking ? t('heroForNeetBanking') : bankingOnly ? t('heroForBanking') : t('heroFor')} —</motion.p>
               <h1 className="mx-auto mt-2 max-w-5xl text-balance font-display text-[2.1rem] font-extrabold leading-[1.05] tracking-tight text-chalk-text sm:text-6xl">
                 <WordsReveal text={t('heroLine1')} delay={0.1} />{' '}
                 <br className="sm:hidden" />
@@ -211,6 +136,9 @@ export function LandingPage() {
           <ExamMarquee exams={popular.filter((e) => isExamOpen(e))} label={t('examsRibbon')} />
         </div>
       </div>
+
+      {/* ---------------- Which exam? NEET and banking landing pages ---------------- */}
+      {neetAndBanking && <ExamChooser />}
 
       {/* ---------------- AI tools: the six that matter most, each with a labelled sample demo ---------------- */}
       <AiToolsShowcase />
