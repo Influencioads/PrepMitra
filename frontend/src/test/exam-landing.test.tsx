@@ -26,7 +26,7 @@ const renderAt = (path: string) =>
 describe('NEET landing page', () => {
   it('pitches syllabus-based tests and sends new visitors to sign up, then to their NEET syllabus', async () => {
     renderAt('/neet');
-    expect(await screen.findByRole('heading', { level: 1, name: /Tests built from the syllabus/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /NEET \(UG\) Syllabus Tests/ })).toBeInTheDocument();
     const ctas = screen.getAllByRole('link', { name: /Start a free NEET test/ });
     expect(ctas.length).toBeGreaterThan(0);
     for (const a of ctas) expect(a).toHaveAttribute('href', '/signup?next=%2Fneet%2Fsyllabus');
@@ -42,7 +42,7 @@ describe('NEET landing page', () => {
 describe('Banking landing page', () => {
   it('lists only banking exams from the catalog and starts new visitors at sign-up', async () => {
     renderAt('/banking');
-    expect(await screen.findByRole('heading', { level: 1, name: /Bank exam mocks/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /Banking Mock Tests/ })).toBeInTheDocument();
     const exams = screen.getByRole('heading', { name: 'Pick your bank exam' }).closest('section')!;
     const cards = await within(exams).findAllByRole('link', { name: /View details/i });
     expect(cards.length).toBeGreaterThan(0);

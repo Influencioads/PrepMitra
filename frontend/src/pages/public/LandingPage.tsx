@@ -26,6 +26,7 @@ import { useT } from '@/i18n';
 import { homeMessages } from '@/i18n/messages/home';
 import { catalogMessages, categoryText } from '@/i18n/messages/catalog';
 import { layoutMessages } from '@/i18n/messages/layout';
+import { examLandingHref } from '@/utils/examLandingHref';
 
 type HomeKey = keyof typeof homeMessages.en;
 
@@ -275,7 +276,7 @@ export function LandingPage() {
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
               {soonCats.map((c, i) => (
                 <motion.div key={c.id} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.35, delay: i * 0.06 }}>
-                  <Link to={`/exams?category=${c.id}`} className="group relative flex h-full min-h-[13rem] flex-col rounded-3xl border-[1.5px] border-dashed border-line-strong bg-card/80 p-6 transition-all duration-200 hover:-translate-y-1 hover:border-solid hover:border-ink hover:shadow-hard-sm">
+                  <Link to={examLandingHref(c.id)} className="group relative flex h-full min-h-[13rem] flex-col rounded-3xl border-[1.5px] border-dashed border-line-strong bg-card/80 p-6 transition-all duration-200 hover:-translate-y-1 hover:border-solid hover:border-ink hover:shadow-hard-sm">
                     <span className="flex items-start justify-between">
                       <span className={cn('flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-200 group-hover:-rotate-6', CATEGORY_TAB[c.id])}>
                         <AppIcon name={c.icon} className="h-6 w-6" />
@@ -297,7 +298,7 @@ export function LandingPage() {
         <div className="mt-10 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map(({ count, ...c }) => {
             return (
-              <Link key={c.id} to={`/exams?category=${c.id}`} className="group relative block rounded-[4px_16px_16px_16px] pt-5 focus-visible:outline-2">
+              <Link key={c.id} to={examLandingHref(c.id)} className="group relative block rounded-[4px_16px_16px_16px] pt-5 focus-visible:outline-2">
                 <span className={cn('absolute left-0 top-0 inline-flex h-7 items-center gap-1.5 rounded-t-xl px-3 text-xs font-bold', CATEGORY_TAB[c.id])}>
                   <AppIcon name={c.icon} className="h-3.5 w-3.5" />
                   {!isCategoryOpen(c.id) ? tc('comingSoon') : count === 1 ? t('mockOne') : t('mocksMany', { count })}

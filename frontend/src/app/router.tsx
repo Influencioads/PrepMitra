@@ -2,6 +2,7 @@ import { lazy, Suspense, type ComponentType, type ReactNode } from 'react';
 import { createBrowserRouter, createHashRouter, Navigate } from 'react-router-dom';
 import { LoadingSkeleton } from '@/components/ui';
 import { PublicLayout } from '@/layouts/PublicLayout';
+import { LandingLayout } from '@/layouts/LandingLayout';
 import { AppLayout } from '@/layouts/AppLayout';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { AdaptiveLayout } from '@/layouts/AdaptiveLayout';
@@ -29,6 +30,11 @@ const S = ({ children }: { children: ReactNode }) => <Suspense fallback={<Fallba
 const LandingPage = page(() => import('@/pages/public/LandingPage'), 'LandingPage');
 const NeetLandingPage = page(() => import('@/pages/public/ExamLandingPages'), 'NeetLandingPage');
 const BankingLandingPage = page(() => import('@/pages/public/ExamLandingPages'), 'BankingLandingPage');
+const SscLandingPage = page(() => import('@/pages/public/ExamLandingPages'), 'SscLandingPage');
+const RrbLandingPage = page(() => import('@/pages/public/ExamLandingPages'), 'RrbLandingPage');
+const UpscLandingPage = page(() => import('@/pages/public/ExamLandingPages'), 'UpscLandingPage');
+const CatGateLandingPage = page(() => import('@/pages/public/ExamLandingPages'), 'CatGateLandingPage');
+const PlacementsLandingPage = page(() => import('@/pages/public/ExamLandingPages'), 'PlacementsLandingPage');
 const ExamCatalogPage = page(() => import('@/pages/public/ExamCatalogPage'), 'ExamCatalogPage');
 const ExamDetailsPage = page(() => import('@/pages/public/ExamDetailsPage'), 'ExamDetailsPage');
 const SharedReportPage = page(() => import('@/pages/public/SharedReportPage'), 'SharedReportPage');
@@ -108,11 +114,22 @@ export const routes = [
     errorElement: <RouteError />,
     children: [
       {
+        // Exam landing pages: slim header and footer, banner hero.
+        element: <LandingLayout />,
+        children: [
+          { path: '/banking', element: <S><BankingLandingPage /></S> },
+          { path: '/neet', element: <S><NeetLandingPage /></S> },
+          { path: '/ssc', element: <S><SscLandingPage /></S> },
+          { path: '/rrb', element: <S><RrbLandingPage /></S> },
+          { path: '/upsc', element: <S><UpscLandingPage /></S> },
+          { path: '/cat-gate', element: <S><CatGateLandingPage /></S> },
+          { path: '/placements', element: <S><PlacementsLandingPage /></S> },
+        ],
+      },
+      {
         element: <PublicLayout />,
         children: [
           { path: '/', element: <S><LandingPage /></S> },
-          { path: '/neet', element: <S><NeetLandingPage /></S> },
-          { path: '/banking', element: <S><BankingLandingPage /></S> },
           { path: '/pricing', element: <S><PricingPage /></S> },
           { path: '/ui-kit', element: <S><UiKitPage /></S> },
           { path: '/privacy', element: <S><PrivacyPage /></S> },

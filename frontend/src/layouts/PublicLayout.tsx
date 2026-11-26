@@ -15,6 +15,7 @@ import { interviewsEnabled, isCategoryOpen } from '@/config/launch';
 import { layoutMessages } from '@/i18n/messages/layout';
 import { catalogMessages, categoryText } from '@/i18n/messages/catalog';
 import { PageTransition } from '@/components/motion';
+import { examLandingHref } from '@/utils/examLandingHref';
 
 const NAV = [
   { to: '/neet', key: 'navNeetLanding' },
@@ -202,7 +203,7 @@ export function PublicFooter() {
             <ul className="mt-3 space-y-2 text-sm">
               {EXAM_CATEGORIES.map((c) => (
                 <li key={c.id}>
-                  <Link className={FOOT_LINK} to={`/exams?category=${c.id}`}>
+                  <Link className={FOOT_LINK} to={examLandingHref(c.id)}>
                     {categoryText(tc, c.id).label}
                     {!isCategoryOpen(c.id) && <span className="rounded-full bg-white/10 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-chalk-text/60">{t('footerSoon')}</span>}
                   </Link>
