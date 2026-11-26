@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Install or update prepmithra.com on the server (run as root). Safe to re-run.
 # Expects the release uploaded to /tmp/prepmitra.tgz (backend, deploy, docs/question-bank, docs/neet-bank) and /tmp/web.tgz (frontend/dist).
-# docs/neet-bank needs only exam_patterns.json, taxonomy.json and batches/BATCH_*.json (not tools/ or batches/parts/).
+# docs/neet-bank needs only exam_patterns.json, taxonomy.json, syllabus_version.json and batches/BATCH_*.json
+# (not tools/ or batches/parts/).
 # Everything lives in its own places: /opt/prepmitra, /var/www/prepmitra, compose project "prepmitra",
 # API on 127.0.0.1:8110 and one nginx site file. No other site's config or containers are touched.
 set -euo pipefail
