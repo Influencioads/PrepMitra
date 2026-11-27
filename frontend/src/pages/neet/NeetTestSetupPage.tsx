@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BookCheck, Play } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -29,6 +29,7 @@ export function NeetTestSetupPage() {
   const [duration, setDuration] = useState(30);
   const [difficulty, setDifficulty] = useState<Difficulty>('mixed');
   const [onlyCompleted, setOnlyCompleted] = useState(true);
+  const defaultedScope = useRef(false);
   const [check, setCheck] = useState<ConfigCheck | null>(null);
   const [checking, setChecking] = useState(false);
   const [checkError, setCheckError] = useState<string | null>(null);
@@ -49,6 +50,13 @@ export function NeetTestSetupPage() {
   useEffect(load, []);
 
   const completedCount = useMemo(() => tree?.subjects.reduce((n, s) => n + s.topics_completed, 0) ?? 0, [tree]);
+  // A student who has not marked any topics yet starts with the whole syllabus, so a first test is never blocked.
+  // Decided once, when the syllabus first loads; after that the switch is the student's.
+  useEffect(() => {
+    if (!tree || defaultedScope.current) return;
+    defaultedScope.current = true;
+    if (completedCount === 0) setOnlyCompleted(false);
+  }, [tree, completedCount]);
   // chapters the student has started (at least one completed topic), in the chosen subjects
   const chapterChoices = useMemo(() => (tree?.subjects ?? []).filter((s) => subjects.includes(s.key))
     .flatMap((s) => s.chapters.filter((c) => !onlyCompleted || c.topics_completed > 0).map((c) => ({ ...c, subject: s.name }))), [tree, subjects, onlyCompleted]);
@@ -101,7 +109,8 @@ export function NeetTestSetupPage() {
 
   const toggleSubject = (s: SubjectKey) => setSubjects((cur) => (cur.includes(s) ? (cur.length > 1 ? cur.filter((x) => x !== s) : cur) : [...cur, s]));
   const subjName = (k: SubjectKey) => tree.subjects.find((s) => s.key === k)?.name ?? k;
-  const fullSyllabusMock = type === 'full_mock' && !onlyCompleted;
+  // Off the completed syllabus there is no coverage to confirm: start straight away.
+  const skipConfirm = !onlyCompleted;
 
   return (
     <div>
@@ -110,8 +119,8 @@ export function NeetTestSetupPage() {
       <YearFilter versions={versions} value={year} onChange={pickYear} />
       <VersionBanner v={tree.version} />
 
-      {completedCount === 0 && onlyCompleted && (
-        <Notice tone="warning" className="mb-5" title={t('noProgress')}
+      {completedCount === 0 && (
+        <Notice tone={onlyCompleted ? 'warning' : 'info'} className="mb-5" title={onlyCompleted ? t('noProgress') : t('noProgressWholeSyllabus')}
           action={<ButtonLink to="/neet/syllabus" size="sm">{t('noProgressAction')}</ButtonLink>} />
       )}
 
@@ -209,7 +218,7 @@ export function NeetTestSetupPage() {
                   )}
                 </>
               )}
-              <Button className="w-full" disabled={!check?.can_generate || checking} onClick={() => (fullSyllabusMock ? start() : setConfirm(true))}
+              <Button className="w-full" disabled={!check?.can_generate || checking} onClick={() => (skipConfirm ? start() : setConfirm(true))}
                 leftIcon={<Play className="h-4 w-4" />} loading={starting}>
                 {t('start')}
               </Button>

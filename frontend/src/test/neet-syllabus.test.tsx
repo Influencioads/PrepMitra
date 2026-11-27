@@ -121,4 +121,27 @@ describe('NEET test setup', () => {
     expect(await screen.findByText('exam screen')).toBeInTheDocument();
     expect(api.generate).toHaveBeenCalledWith(expect.objectContaining({ use_completed_syllabus: true }));
   });
+
+  it('lets a student with no marked topics start straight away from the whole syllabus', async () => {
+    const user = userEvent.setup();
+    const blank: SyllabusTree = { ...tree, subjects: tree.subjects.map((sub) => ({ ...sub, topics_completed: 0, completion_pct: 0 })) };
+    api.syllabus.mockResolvedValue(blank);
+    api.configure.mockResolvedValue({ can_generate: true, mode: 'full_syllabus', message: '30 questions from the whole syllabus.', subjects: [] });
+    api.generate.mockResolvedValue('att-2');
+    render(
+      <MemoryRouter initialEntries={['/neet/test']}>
+        <Routes>
+          <Route path="/neet/test" element={<NeetTestSetupPage />} />
+          <Route path="/exam/:id" element={<p>exam screen</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText(/this test uses the whole syllabus/)).toBeInTheDocument();
+    const startBtn = screen.getByRole('button', { name: /Start test/ });
+    await waitFor(() => expect(startBtn).toBeEnabled());
+    expect(api.configure).toHaveBeenLastCalledWith(expect.objectContaining({ use_completed_syllabus: false }));
+    await user.click(startBtn);
+    expect(await screen.findByText('exam screen')).toBeInTheDocument();
+    expect(api.generate).toHaveBeenCalledWith(expect.objectContaining({ use_completed_syllabus: false }));
+  });
 });
