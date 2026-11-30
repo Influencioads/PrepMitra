@@ -1,0 +1,23 @@
+{
+  "name": "prepmithra-native",
+  "private": true,
+  "version": "1.1.0",
+  "description": "PrepMithra for Android and iOS: the live site https://prepmithra.com in a Capacitor shell",
+  "scripts": {
+    "sync": "cap sync",
+    "assets": "capacitor-assets generate --android --ios",
+    "android:apk": "cap sync android && cd android && gradlew assembleRelease",
+    "open:ios": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/ios": "8.6.3",
+    "@capacitor/splash-screen": "8.0.2",
+    "@capacitor/status-bar": "8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3"
+  }
+}

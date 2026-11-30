@@ -1,0 +1,38 @@
+{
+  "appId": "ai.prepmitra.app",
+  "appName": "PrepMithra",
+  "webDir": "www",
+  "appendUserAgent": "PrepMithraApp/1.1.0",
+  "backgroundColor": "#F4F3EC",
+  "server": {
+    "url": "https://prepmithra.com",
+    "errorPath": "offline.html",
+    "allowNavigation": [
+      "prepmithra.com",
+      "*.prepmithra.com",
+      "razorpay.com",
+      "*.razorpay.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "always",
+    "scheme": "PrepMithra"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#C2410C",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    },
+    "StatusBar": {
+      "overlaysWebView": false,
+      "backgroundColor": "#F4F3EC",
+      "style": "LIGHT"
+    }
+  }
+}
