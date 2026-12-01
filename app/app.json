@@ -2,7 +2,7 @@
   "expo": {
     "name": "PrepMithra",
     "slug": "prepmitra-ai",
-    "version": "3",
+    "version": "4",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "prepmitra",
@@ -12,7 +12,7 @@
       "icon": "./assets/expo.icon",
       "supportsTablet": true,
       "bundleIdentifier": "ai.prepmitra.app",
-      "buildNumber": "3"
+      "buildNumber": "4"
     },
     "android": {
       "package": "ai.prepmitra.app",
@@ -24,7 +24,8 @@
       },
       "softwareKeyboardLayoutMode": "resize",
       "predictiveBackGestureEnabled": false,
-      "versionCode": 3
+      "versionCode": 4,
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "output": "single",
@@ -40,7 +41,17 @@
           "imageWidth": 76
         }
       ],
-      "./plugins/withReleaseSigning"
+      "./plugins/withReleaseSigning",
+      "@react-native-firebase/app",
+      "@react-native-firebase/auth",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "kotlinVersion": "2.4.0"
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false,

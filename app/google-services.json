@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "784967414568",
+    "project_id": "perpmithra",
+    "storage_bucket": "perpmithra.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:784967414568:android:4d67e42f1a596f8de3d61d",
+        "android_client_info": {
+          "package_name": "ai.prepmitra.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA74ClABkmsHg3Q3Cg2sXba8iFPxn1cvxA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

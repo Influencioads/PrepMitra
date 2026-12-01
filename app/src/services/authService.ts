@@ -4,6 +4,34 @@ import type { Json } from '@prepmitra/shared';
 import { useAuthStore } from '@/store/authStore';
 import { http } from './http';
 import { USE_MOCK, delay, mockError } from './mock';
+import {
+  getAuth, signInWithPhoneNumber, signOut as firebaseSignOut, type ConfirmationResult,
+} from '@react-native-firebase/auth';
+
+/** Pending Firebase SMS requests, by request id (the confirm step needs the object Firebase returned). */
+const confirmations = new Map<string, ConfirmationResult>();
+
+/** Firebase error codes → messages a student understands. */
+function firebaseError(e: unknown) {
+  const code = (e as { code?: string })?.code ?? '';
+  const known: Record<string, [number, string, string]> = {
+    'auth/invalid-verification-code': [400, 'OTP_INVALID', 'That code is incorrect. Check the SMS and try again.'],
+    'auth/code-expired': [400, 'OTP_EXPIRED', 'This code has expired. Tap Resend to get a new one.'],
+    'auth/session-expired': [400, 'OTP_EXPIRED', 'This code has expired. Tap Resend to get a new one.'],
+    'auth/invalid-phone-number': [400, 'PHONE_INVALID', 'Enter a valid 10-digit mobile number.'],
+    'auth/too-many-requests': [429, 'TOO_MANY_REQUESTS', 'Too many tries. Please wait a few minutes and try again.'],
+    'auth/quota-exceeded': [429, 'TOO_MANY_REQUESTS', 'We cannot send more codes right now. Please try again later.'],
+    'auth/network-request-failed': [0, 'NETWORK', 'No internet connection. Check it and try again.'],
+  };
+  const hit = known[code];
+  return hit ? mockError(...hit) : mockError(500, 'OTP_FAILED', 'Could not send or check the code. Please try again.');
+}
+
+/** Firebase ID token → backend session (POST /v1/auth/session), the same as the website. */
+async function exchangeFirebaseToken(idToken: string, signup?: { name: string; email?: string }): Promise<AuthSession> {
+  const { data } = await http.post(API_ENDPOINTS.authSession, { id_token: idToken }, { headers: { Authorization: `Bearer ${idToken}` } });
+  return backendSession(data, signup);
+}
 
 export interface OtpRequest {
   phone: string;
@@ -49,21 +77,48 @@ async function backendSession(tokens: Json, signup?: { name: string; email?: str
 }
 
 export const authService = {
-  /** POST /v1/auth/otp/send — the server sends the SMS. */
+  /** Firebase sends the SMS (demo numbers are Firebase test numbers: no SMS, fixed code). */
   async sendOtp(req: OtpRequest): Promise<OtpRequestResult> {
     if (!USE_MOCK) {
-      const { data } = await http.post('/v1/auth/otp/send', { phone: req.phone });
-      return { requestId: `otp-${req.phone}-${Date.now()}`, expiresInSec: data.expires_in ?? 300, demoCode: data.dev_otp ?? undefined };
+      try {
+        const confirmation = await signInWithPhoneNumber(getAuth(), `+91${req.phone}`);
+        const requestId = `fb-${req.phone}-${Date.now()}`;
+        confirmations.set(requestId, confirmation);
+        return { requestId, expiresInSec: 60 };
+      } catch (e) {
+        throw firebaseError(e);
+      }
     }
     await delay(600);
     return { requestId: `otp-${req.phone}-${Date.now()}`, expiresInSec: 120, demoCode: DEMO_OTP };
   },
 
-  /** POST /v1/auth/otp/verify — creates the account on the first verified login. */
+  /** Firebase checks the code, then the backend turns the Firebase login into a session (account made on first login). */
   async verifyOtp(input: VerifyOtpInput): Promise<AuthSession> {
     if (!USE_MOCK) {
-      const { data } = await http.post('/v1/auth/otp/verify', { phone: input.phone, code: input.otp });
-      return backendSession(data, input.signup);
+      const confirmation = confirmations.get(input.requestId);
+      const auth = getAuth();
+      let idToken: string;
+      try {
+        if (confirmation) {
+          const cred = await confirmation.confirm(input.otp);
+          const user = cred?.user ?? auth.currentUser;
+          if (!user) throw mockError(400, 'OTP_INVALID', 'That code is incorrect. Check the SMS and try again.');
+          idToken = await user.getIdToken();
+        } else if (auth.currentUser?.phoneNumber === `+91${input.phone}`) {
+          // Android verified the SMS by itself already.
+          idToken = await auth.currentUser.getIdToken();
+        } else {
+          throw mockError(400, 'OTP_EXPIRED', 'This code has expired. Tap Resend to get a new one.');
+        }
+      } catch (e) {
+        throw (e as { status?: number }).status !== undefined ? e : firebaseError(e);
+      }
+      confirmations.delete(input.requestId);
+      const session = await exchangeFirebaseToken(idToken, input.signup);
+      // The app uses the backend session from here on.
+      await firebaseSignOut(auth).catch(() => undefined);
+      return session;
     }
     await delay(700);
     if (input.otp !== DEMO_OTP) throw mockError(400, 'OTP_INVALID', `That code is incorrect. In demo mode, use ${DEMO_OTP}.`);

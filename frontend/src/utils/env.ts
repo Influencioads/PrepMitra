@@ -12,6 +12,8 @@ export const env = {
     projectId: e.VITE_FIREBASE_PROJECT_ID ?? '',
     appId: e.VITE_FIREBASE_APP_ID ?? '',
   },
+  /** Show the Google button. Set VITE_GOOGLE_LOGIN=false until the Google provider is enabled in Firebase. */
+  googleLogin: e.VITE_GOOGLE_LOGIN !== 'false',
   /** Razorpay publishable key id (rzp_test_… / rzp_live_…). Never the secret. */
   razorpayKeyId: e.VITE_RAZORPAY_KEY_ID ?? '',
   /** 'full' (default) or 'launch' (15-day MVP: free, ₹99, ₹399 pack). */
