@@ -2,7 +2,7 @@
   "appId": "ai.prepmitra.app",
   "appName": "PrepMithra",
   "webDir": "www",
-  "appendUserAgent": "PrepMithraApp/1.1.0",
+  "appendUserAgent": "PrepMithraApp/2",
   "backgroundColor": "#F4F3EC",
   "server": {
     "url": "https://prepmithra.com",

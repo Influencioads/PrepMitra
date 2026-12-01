@@ -67,7 +67,7 @@ export default function Home() {
   const quick: { icon: IoniconName; label: string; tone: Tone; href: string }[] = [
     { icon: 'flash', label: sub.freeMiniMockUsed ? 'Aptitude' : 'Free mock', tone: 'primary', href: '/exams/general-aptitude' },
     { icon: 'cash', label: 'Banking', tone: 'secondary', href: '/explore?category=banking' },
-    { icon: 'chatbubbles', label: 'Interview', tone: 'info', href: '/interviews' },
+    { icon: 'medkit', label: 'NEET', tone: 'info', href: '/neet' },
     { icon: 'sparkles', label: 'AI tutor', tone: 'warning', href: '/ai' },
   ];
 

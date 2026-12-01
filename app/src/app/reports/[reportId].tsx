@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -7,7 +7,7 @@ import { DISCLAIMERS, formatDate, formatDuration, formatMarks, formatPercentile,
 import {
   AppText, Badge, Button, Card, CardHeader, Chip, DemoBadge, EmptyState, Notice, ProgressBar, ScoreRing, Screen, SegmentedControl, toast,
 } from '@/components';
-import { errorMessage, reportService } from '@/services';
+import { attemptService, errorMessage, reportService, USE_MOCK } from '@/services';
 import { useExamStore } from '@/store';
 import { accuracyTone, colors, radii, spacing, TOUCH } from '@/theme';
 
@@ -33,6 +33,14 @@ export default function ReportScreen() {
   const [tab, setTab] = useState<Tab>('overview');
   const [filter, setFilter] = useState<QuestionOutcome | 'all'>('all');
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [, setReviewLoaded] = useState(0);
+
+  // Live API: question text, answer key and explanations come from GET /attempts/{id}/review.
+  const firstQid = report?.result.questions[0]?.questionId;
+  useEffect(() => {
+    if (USE_MOCK || !report || (firstQid && getQuestionById(firstQid)?.explanation)) return;
+    attemptService.loadReviewQuestions(report.attemptId).then(() => setReviewLoaded((n) => n + 1), () => undefined);
+  }, [report, firstQid]);
 
   if (!report) {
     return (

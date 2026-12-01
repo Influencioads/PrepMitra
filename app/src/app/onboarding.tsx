@@ -68,19 +68,21 @@ export default function Onboarding() {
         secondaryLanguage: (data.language.secondaryLanguage || undefined) as LanguageCode | undefined,
         resume: data.resume ?? undefined,
       };
-      await profileService.updateMe({ profile: profilePatch as UserProfile });
-      updateProfile(profilePatch);
-      saveDraft(null);
-      toast.success('Profile complete — your free mini mock is ready!');
-      // Flipping onboardingComplete releases the app route guard and redirects home.
-      updateUser({
+      const userPatch = {
         name: data.personal.name.trim(),
         dob: data.personal.dob,
         state: data.personal.state,
         email: data.personal.email || user?.email,
         preferredLanguage: data.language.preferredLanguage as LanguageCode,
-        onboardingComplete: true,
-      });
+      };
+      // The server needs data-processing consent and these fields before the first test.
+      await profileService.recordConsent('terms-and-privacy', true).catch(() => undefined);
+      await profileService.updateMe({ user: userPatch, profile: profilePatch as UserProfile });
+      updateProfile(profilePatch);
+      saveDraft(null);
+      toast.success('Profile complete — your free mini mock is ready!');
+      // Flipping onboardingComplete releases the app route guard and redirects home.
+      updateUser({ ...userPatch, onboardingComplete: true });
     } catch (e) {
       toast.error(errorMessage(e));
       setFinishing(false);

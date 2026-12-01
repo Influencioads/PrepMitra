@@ -1,10 +1,13 @@
+import * as WebBrowser from 'expo-web-browser';
+import { env } from '@/utils/env';
+import { syncCredits } from '@/store/sync';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { DemoOrder, PaymentMethodLabel, Plan, PlanId } from '@prepmitra/shared';
 import { DISCLAIMERS, PERIOD_SUFFIX, PLANS, conflictingPlan, demoCheckoutSchema, formatINR, heldPlanIds } from '@prepmitra/shared';
 import { AppText, Badge, BottomSheet, Button, Checkbox, Chip, Divider, Notice, toast } from '@/components';
-import { errorMessage, gstBreakup, subscriptionService } from '@/services';
+import { USE_MOCK, errorMessage, gstBreakup, subscriptionService } from '@/services';
 import { useNotificationStore, useSubscriptionStore } from '@/store';
 import { colors, radii, spacing } from '@/theme';
 import type { IoniconName } from '@/utils/icons';
@@ -67,6 +70,13 @@ export function CheckoutSheet({ visible, onClose, planId, plans = PLANS, reason,
     const parsed = demoCheckoutSchema.safeParse({ planId: plan.id, method, acceptTerms: accept });
     if (!parsed.success) {
       setAcceptError(parsed.error.issues[0]?.message ?? 'Please accept the policy');
+      return;
+    }
+    if (!USE_MOCK) {
+      // Live: payment runs on the website's secure Razorpay checkout; credits sync back when the app returns.
+      onClose();
+      await WebBrowser.openBrowserAsync(`${env.webUrl}/pricing`).catch(() => toast.error('Could not open the payment page.'));
+      void syncCredits().catch(() => undefined);
       return;
     }
     setPaying(true);

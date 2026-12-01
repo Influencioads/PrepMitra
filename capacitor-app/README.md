@@ -4,10 +4,10 @@ One Capacitor project that ships the live site, https://prepmithra.com, as the A
 Every website deploy reaches the app at once; rebuild the app only for app-level changes (name, icon,
 permissions, version, new native plugins).
 
-- App ID: `ai.prepmitra.app` (Android package and iOS bundle ID), version 1.1.0 (build 2).
+- App ID: `ai.prepmitra.app` (Android package and iOS bundle ID), version 2. Each new release adds 1: set `versionCode` and `versionName` in `android/app/build.gradle` (and `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` in Xcode) to the same next number, and name the file `PrepMithra-v<number>.apk`.
 - `capacitor.config.json`: live URL, pages kept in the app (prepmithra.com, Razorpay), splash and status bar.
 - `www/offline.html`: shown if the very first launch has no internet (after that the site's own offline copy shows).
-- Replaces `../apk-shell` (the plain-Java 1.0.0 APK). Same package and signing key, so 1.1.0 installs as an update.
+- Replaces `../apk-shell` (the plain-Java 1.0.0 APK). Same package and signing key, so version 2 installs as an update over version 1.
 
 ## Android (Windows is fine)
 

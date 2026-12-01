@@ -5,7 +5,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { APP_NAME, DEMO_USER, loginSchema, type LoginInput } from '@prepmitra/shared';
 import { AppText, AuthShell, Button, Input, toast } from '@/components';
-import { authService, errorMessage } from '@/services';
+import { authService, errorMessage, USE_MOCK } from '@/services';
 import { signInWithDemoData, useAuthStore } from '@/store';
 import { colors, radii, spacing } from '@/theme';
 
@@ -77,20 +77,23 @@ export default function Login() {
         )}
       />
 
-      <View style={styles.divider}>
-        <View style={styles.line} />
-        <AppText variant="caption">or</AppText>
-        <View style={styles.line} />
-      </View>
-      <Button title="Continue with Google (demo)" variant="outline" leftIcon="logo-google" fullWidth loading={googleLoading} onPress={google} />
-
-      <View style={styles.demo}>
-        <View style={styles.flex}>
-          <AppText variant="smallStrong">Demo account</AppText>
-          <AppText variant="caption">{`${DEMO_USER.phone} has past mocks. The code is always 123456.`}</AppText>
-        </View>
-        <Button title="Fill" variant="soft" size="sm" onPress={() => setValue('phone', DEMO_USER.phone, { shouldValidate: true })} />
-      </View>
+      {USE_MOCK && (
+        <>
+          <View style={styles.divider}>
+            <View style={styles.line} />
+            <AppText variant="caption">or</AppText>
+            <View style={styles.line} />
+          </View>
+          <Button title="Continue with Google (demo)" variant="outline" leftIcon="logo-google" fullWidth loading={googleLoading} onPress={google} />
+          <View style={styles.demo}>
+            <View style={styles.flex}>
+              <AppText variant="smallStrong">Demo account</AppText>
+              <AppText variant="caption">{`${DEMO_USER.phone} has past mocks. The code is always 123456.`}</AppText>
+            </View>
+            <Button title="Fill" variant="soft" size="sm" onPress={() => setValue('phone', DEMO_USER.phone, { shouldValidate: true })} />
+          </View>
+        </>
+      )}
     </AuthShell>
   );
 }

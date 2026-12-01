@@ -3,12 +3,12 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native
 import { router, useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { Difficulty, ExamCategory, ExamQuery } from '@prepmitra/shared';
-import { EXAM_CATEGORIES, INTERVIEW_ROLES } from '@prepmitra/shared';
+import { EXAM_CATEGORIES, INTERVIEW_ROLES, liveCatalog } from '@prepmitra/shared';
 import {
   AppText, BottomSheet, Button, Card, Chip, EmptyState, ErrorState, ExamCard, IconTile, LoadingSkeleton, Screen, TabHeader,
 } from '@/components';
 import { useAsync } from '@/hooks/useAsync';
-import { examService } from '@/services';
+import { examService, USE_MOCK } from '@/services';
 import { useSubscriptionStore } from '@/store';
 import { colors, radii, spacing, TOUCH } from '@/theme';
 import { CATEGORY_ICONS } from '@/utils/icons';
@@ -23,6 +23,12 @@ const SORTS: { value: Sort; label: string }[] = [
 ];
 const DIFFICULTIES: (Difficulty | 'all')[] = ['all', 'Easy', 'Moderate', 'Hard'];
 const isCategory = (v: unknown): v is ExamCategory => EXAM_CATEGORIES.some((c) => c.id === v);
+/** Live API: only categories that have exams on the server (so no empty "No exams match" tabs). */
+const visibleCategories = () => {
+  if (USE_MOCK) return EXAM_CATEGORIES;
+  const live = new Set(liveCatalog.exams().filter((e) => e.status === 'published' && !e.isFree).map((e) => e.category));
+  return live.size ? EXAM_CATEGORIES.filter((c) => live.has(c.id)) : EXAM_CATEGORIES;
+};
 
 export default function Explore() {
   const params = useLocalSearchParams<{ category?: string }>();
@@ -60,7 +66,7 @@ export default function Explore() {
       padded={false}
       header={
         <View style={styles.header}>
-          <TabHeader title="Explore" subtitle="Mock exams on real patterns, plus mock interviews." />
+          <TabHeader title="Explore" subtitle={USE_MOCK ? 'Mock exams on real patterns, plus mock interviews.' : 'Mock exams on real patterns, with a full report after each.'} />
           <View style={styles.searchRow}>
             <View style={styles.search}>
               <Ionicons name="search" size={18} color={colors.textSecondary} />
@@ -82,7 +88,7 @@ export default function Explore() {
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} accessibilityRole="radiogroup">
             <Chip label="All" role="radio" selected={category === 'all'} onPress={() => setCategory('all')} />
-            {EXAM_CATEGORIES.map((c) => (
+            {visibleCategories().map((c) => (
               <Chip key={c.id} role="radio" label={c.label.replace(' Exams', '')} icon={CATEGORY_ICONS[c.id]} selected={category === c.id} onPress={() => setCategory(c.id)} />
             ))}
           </ScrollView>
@@ -90,14 +96,25 @@ export default function Explore() {
       }
     >
       <View style={styles.body}>
-        <Card onPress={() => router.push('/interviews')} accessibilityLabel="Mock interviews. Practise text or voice interviews for 8 roles." style={styles.interviewCard}>
-          <IconTile name="mic-outline" tone="secondary" size={44} />
-          <View style={styles.flex}>
-            <AppText variant="bodyStrong">Mock interviews</AppText>
-            <AppText variant="small">{INTERVIEW_ROLES.filter((r) => r.status === 'published').length} roles · text or voice · model answers</AppText>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-        </Card>
+        {USE_MOCK ? (
+          <Card onPress={() => router.push('/interviews')} accessibilityLabel="Mock interviews. Practise text or voice interviews for 8 roles." style={styles.interviewCard}>
+            <IconTile name="mic-outline" tone="secondary" size={44} />
+            <View style={styles.flex}>
+              <AppText variant="bodyStrong">Mock interviews</AppText>
+              <AppText variant="small">{INTERVIEW_ROLES.filter((r) => r.status === 'published').length} roles · text or voice · model answers</AppText>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </Card>
+        ) : (
+          <Card onPress={() => router.push('/neet')} accessibilityLabel="NEET (UG). Tests from the syllabus you have finished." style={styles.interviewCard}>
+            <IconTile name="medkit" tone="secondary" size={44} />
+            <View style={styles.flex}>
+              <AppText variant="bodyStrong">NEET (UG) tests</AppText>
+              <AppText variant="small">Mark your finished topics · practice, chapter and full mocks</AppText>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </Card>
+        )}
 
         {loading && !data ? (
           <LoadingSkeleton variant="list" rows={4} />

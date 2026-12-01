@@ -9,6 +9,9 @@ import { useInterviewStore } from './interviewStore';
 import { useNotificationStore } from './notificationStore';
 import { useProfileStore } from './profileStore';
 import { NEW_USER_SUBSCRIPTION, useSubscriptionStore } from './subscriptionStore';
+import { syncFromBackend } from './sync';
+import { USE_MOCK } from '@/services/mock';
+import { clearCatalogCache } from '@/services/backend';
 
 /**
  * Signs the user in and prepares local demo data (same rules as the web app).
@@ -17,6 +20,19 @@ import { NEW_USER_SUBSCRIPTION, useSubscriptionStore } from './subscriptionStore
  */
 export function signInWithDemoData(session: AuthSession) {
   const uid = session.user.id;
+  if (!USE_MOCK) {
+    // Live API: start from empty stores for a new owner, then load everything from the backend.
+    if (useProfileStore.getState().ownerId !== uid) {
+      useProfileStore.getState().reset(uid, EMPTY_PROFILE, DEFAULT_SETTINGS);
+      useExamStore.getState().reset(uid, [], []);
+      useInterviewStore.getState().reset(uid, [], []);
+      useSubscriptionStore.getState().reset(uid, NEW_USER_SUBSCRIPTION);
+      useNotificationStore.getState().reset(uid, []);
+    }
+    useAuthStore.getState().signIn(session);
+    void syncFromBackend();
+    return;
+  }
   if (useProfileStore.getState().ownerId !== uid) {
     if (session.isNewUser) {
       useProfileStore.getState().reset(uid, EMPTY_PROFILE, DEFAULT_SETTINGS);
@@ -50,11 +66,12 @@ export function signInWithDemoData(session: AuthSession) {
 
 /** Clears every demo store on this device (used by "Delete account"). */
 export async function wipeLocalData() {
-  await Promise.all(
-    [useProfileStore, useExamStore, useInterviewStore, useSubscriptionStore, useNotificationStore].map((store) =>
+  await Promise.all([
+    ...[useProfileStore, useExamStore, useInterviewStore, useSubscriptionStore, useNotificationStore].map((store) =>
       store.persist.clearStorage(),
     ),
-  );
+    clearCatalogCache(),
+  ]);
   useProfileStore.setState({ ownerId: null, profile: EMPTY_PROFILE, settings: DEFAULT_SETTINGS, draft: null });
   useExamStore.setState({ ownerId: null, attempts: {}, reports: {}, practiceLog: {} });
   useInterviewStore.setState({ ownerId: null, sessions: {}, reports: {} });

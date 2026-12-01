@@ -100,7 +100,7 @@ export default function ExamInstructions() {
       )}
 
       <Card>
-        <CardHeader title="Demo paper at a glance" subtitle={`Shortened prototype paper based on the ${exam.shortTitle} pattern.`} />
+        <CardHeader title="Paper at a glance" subtitle={`Based on the ${exam.shortTitle} pattern.`} />
         <View style={styles.facts}>
           {[
             ['Questions', String(demoQs)],

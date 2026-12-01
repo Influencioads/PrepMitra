@@ -1,9 +1,9 @@
 import type { Exam, ExamQuery, Question } from '@prepmitra/shared';
-import { API_ENDPOINTS, EXAMS, getExamById, getQuestionById } from '@prepmitra/shared';
-import { http } from './http';
+import { EXAMS, getExamById, getQuestionById, liveCatalog } from '@prepmitra/shared';
+import { fetchExam, fetchExams } from './backend';
 import { USE_MOCK, delay, mockError } from './mock';
 
-/** Pure filter/sort used by the mock service (same rules as the web app). */
+/** Pure filter/sort (same rules as the website). */
 export function filterExams(exams: Exam[], q: ExamQuery): Exam[] {
   const term = q.search?.trim().toLowerCase() ?? '';
   const result = exams.filter((e) => {
@@ -28,20 +28,21 @@ export function filterExams(exams: Exam[], q: ExamQuery): Exam[] {
 export const examService = {
   /** GET /v1/exams */
   async list(query: ExamQuery = {}): Promise<Exam[]> {
-    if (!USE_MOCK) return (await http.get<Exam[]>(API_ENDPOINTS.exams, { params: query })).data;
+    if (!USE_MOCK) return filterExams(await fetchExams(), query);
     await delay(350);
     return filterExams(EXAMS, query);
   },
 
   /** GET /v1/exams/{id} */
   async get(id: string): Promise<Exam> {
-    if (!USE_MOCK) return (await http.get<Exam>(API_ENDPOINTS.exam(id))).data;
+    if (!USE_MOCK) return fetchExam(id);
     await delay(300);
     const exam = getExamById(id);
     if (!exam || exam.status !== 'published') throw mockError(404, 'EXAM_NOT_FOUND', 'This exam is not available.');
     return exam;
   },
 
-  getSync: (id: string): Exam | undefined => getExamById(id),
+  /** Live mode never falls back to the demo catalog, so only real exams show. */
+  getSync: (id: string): Exam | undefined => (USE_MOCK ? getExamById(id) : liveCatalog.exam(id)),
   getQuestion: (id: string): Question | undefined => getQuestionById(id),
 };

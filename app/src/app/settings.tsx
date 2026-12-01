@@ -83,7 +83,7 @@ export default function Settings() {
   };
 
   const logout = () =>
-    Alert.alert('Log out?', 'Your demo data stays on this device for the next time you log in.', [
+    Alert.alert('Log out?', 'You can log in again any time with your mobile number.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Log out',

@@ -26,6 +26,7 @@ export default function ExamSession() {
   const attempt = useExamStore((s) => s.attempts[attemptId]);
   const updateAttempt = useExamStore((s) => s.updateAttempt);
   const completeAttempt = useExamStore((s) => s.completeAttempt);
+  const saveAttempt = useExamStore((s) => s.saveAttempt);
   const allowEnglishToggle = useProfileStore((s) => s.settings.examLanguageToggle);
   const exam = attempt ? examService.getSync(attempt.examId) : undefined;
 
@@ -103,11 +104,18 @@ export default function ExamSession() {
     const final: Attempt = { ...latest, submittedAt: new Date().toISOString(), autoSubmitted: auto };
     try {
       const report = await attemptService.submit(exam, final);
-      completeAttempt(final, report);
       disablePrevention();
-      if (auto) toast.info('Time is up — your answers were submitted automatically.');
-      else toast.success('Test submitted. Here is your result.');
-      router.replace(`/exam-result/${report.id}`);
+      if (report) {
+        completeAttempt(final, report);
+        if (auto) toast.info('Time is up — your answers were submitted automatically.');
+        else toast.success('Test submitted. Here is your result.');
+        router.replace(`/exam-result/${report.id}`);
+      } else {
+        // Live API: the server scores the test in the background; the next screen waits for the report.
+        saveAttempt({ ...final, status: 'submitted' });
+        if (auto) toast.info('Time is up — your answers were submitted automatically.');
+        router.replace(`/report-status/${final.id}`);
+      }
     } catch (e) {
       submittingRef.current = false;
       setSubmitting(false);
@@ -141,8 +149,8 @@ export default function ExamSession() {
           icon="checkmark-done-outline"
           title="This attempt was submitted"
           description="Your answers have been scored."
-          actionLabel={attempt.reportId ? 'View result' : 'Go home'}
-          onAction={() => router.replace(attempt.reportId ? `/exam-result/${attempt.reportId}` : '/home')}
+          actionLabel="View result"
+          onAction={() => router.replace(attempt.reportId ? `/exam-result/${attempt.reportId}` : `/report-status/${attempt.id}`)}
         />
       </Screen>
     );

@@ -7,6 +7,7 @@ import { CATEGORY_ICONS } from '@/utils/icons';
 import { AppText } from './AppText';
 import { Badge } from './Badge';
 import { Card } from './Card';
+import { env } from '@/utils/env';
 import { IconTile } from './IconTile';
 
 const DIFFICULTY_TONE = { Easy: 'success', Moderate: 'warning', Hard: 'error' } as const;
@@ -36,10 +37,13 @@ export function ExamCard({ exam, onPress, freeTrialAvailable }: { exam: Exam; on
         <Badge label={`${exam.totalQuestions} Qs`} icon="help-circle-outline" />
         <Badge label={free ? 'Free trial' : pluralize(exam.creditCost, 'credit')} tone={free ? 'success' : 'primary'} icon="wallet-outline" />
       </View>
-      <View style={styles.meta}>
-        <Ionicons name="layers-outline" size={14} color={colors.textMuted} />
-        <AppText variant="caption">{pluralize(exam.sections.length, 'section')} · demo {demoQs} Qs / {exam.demo.durationMin} min</AppText>
-      </View>
+      {/* Demo data only: the live exam list has no section details (they load on the exam page). */}
+      {exam.sections.length > 0 && env.useMockApi && (
+        <View style={styles.meta}>
+          <Ionicons name="layers-outline" size={14} color={colors.textMuted} />
+          <AppText variant="caption">{pluralize(exam.sections.length, 'section')} · demo {demoQs} Qs / {exam.demo.durationMin} min</AppText>
+        </View>
+      )}
     </Card>
   );
 }

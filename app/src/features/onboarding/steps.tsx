@@ -3,14 +3,21 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { EducationLevel, LanguageCode, ResumeInfo } from '@prepmitra/shared';
 import {
-  EDUCATION_LEVELS, EXAMS, INDIAN_STATES, INTERVIEW_ROLES, RESUME_RULES, STREAMS, educationSchema, languageName, languageSchema,
+  EDUCATION_LEVELS, EXAMS, INDIAN_STATES, liveCatalog, INTERVIEW_ROLES, RESUME_RULES, STREAMS, educationSchema, languageName, languageSchema,
   personalDetailsSchema, targetsSchema, type EducationInput, type LanguageInput, type PersonalDetailsInput, type TargetsInput,
 } from '@prepmitra/shared';
 import { AppText, Button, Card, Chip, IconTile, Input, LanguageSelector, Notice, Select } from '@/components';
 import { useResumePicker } from '@/hooks/useResumePicker';
+import { USE_MOCK } from '@/services';
 import { colors, radii, spacing } from '@/theme';
 import { DateField } from './DateField';
 import { StepScreen } from './StepScreen';
+
+/** Live API: the exams the server offers (loaded at sign-in); demo mode or not loaded yet: the built-in list. */
+const examChoices = () => {
+  const live = USE_MOCK ? [] : liveCatalog.exams().filter((e) => e.status === 'published');
+  return live.length ? live : EXAMS.filter((e) => e.status === 'published');
+};
 
 export interface StepProps<T> {
   defaults?: T;
@@ -118,7 +125,7 @@ export function TargetsStep({ defaults, onNext }: StepProps<TargetsInput>) {
     <StepScreen title="What are you preparing for?" description="Pick at least one exam or job role. You can change this later." onContinue={handleSubmit(onNext)}>
       <AppText variant="label">Target exams <AppText variant="small">({exams.length} selected)</AppText></AppText>
       <View style={styles.chips}>
-        {EXAMS.filter((e) => e.status === 'published').map((e) => (
+        {examChoices().map((e) => (
           <Chip key={e.id} role="checkbox" label={e.shortTitle} selected={exams.includes(e.id)} onPress={() => toggle('targetExamIds', e.id)} />
         ))}
       </View>
@@ -271,7 +278,7 @@ export function ReviewStep({ data, onEdit, onFinish, loading }: { data: WizardDa
         title="Targets"
         onEdit={() => onEdit(2)}
         rows={[
-          ['Exams', data.targets?.targetExamIds.map((id) => EXAMS.find((e) => e.id === id)?.shortTitle).join(', ')],
+          ['Exams', data.targets?.targetExamIds.map((id) => examChoices().find((e) => e.id === id)?.shortTitle ?? id).join(', ')],
           ['Roles', data.targets?.targetRoleIds.map((id) => INTERVIEW_ROLES.find((r) => r.id === id)?.shortTitle).join(', ')],
         ]}
       />

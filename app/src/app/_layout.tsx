@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import { Stack } from 'expo-router';
 import { useFonts } from 'expo-font';
 import { Kalam_400Regular } from '@expo-google-fonts/kalam/400Regular';
@@ -10,6 +11,9 @@ import { ToastProvider } from '@/components';
 import { PhoneFrame } from '@/components/PhoneFrame';
 import { SplashView } from '@/features/brand/SplashView';
 import { useAuthStore, useStoresHydrated } from '@/store';
+import { syncFromBackend } from '@/store/sync';
+import { catalogRestored } from '@/services/backend';
+import { USE_MOCK } from '@/services';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -25,9 +29,13 @@ SplashScreen.preventAutoHideAsync().catch(() => undefined);
  */
 export default function RootLayout() {
   const storesHydrated = useStoresHydrated();
+  const [catalogReady, setCatalogReady] = useState(false);
+  useEffect(() => {
+    void catalogRestored.then(() => setCatalogReady(true));
+  }, []);
   // Kalam is the handwriting used for red-pen notes and Mitra's chalk. If it fails to load we fall back to the system font.
   const [fontsLoaded, fontError] = useFonts({ Kalam_400Regular, Kalam_700Bold });
-  const hydrated = storesHydrated && (fontsLoaded || !!fontError);
+  const hydrated = storesHydrated && catalogReady && (fontsLoaded || !!fontError);
   const session = useAuthStore((s) => s.session);
   const authed = !!session;
   const onboarded = !!session?.user.onboardingComplete;
@@ -35,6 +43,17 @@ export default function RootLayout() {
   useEffect(() => {
     if (hydrated) SplashScreen.hideAsync().catch(() => undefined);
   }, [hydrated]);
+
+  // Live API: refresh credits, tests and profile on start, after sign-in and whenever the app comes back to the front.
+  const uid = session?.user.id;
+  useEffect(() => {
+    if (USE_MOCK || !hydrated || !uid) return;
+    void syncFromBackend();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void syncFromBackend();
+    });
+    return () => sub.remove();
+  }, [hydrated, uid]);
 
   return (
     <SafeAreaProvider>
@@ -92,6 +111,10 @@ export default function RootLayout() {
               <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
               <Stack.Screen name="settings" options={{ title: 'Settings' }} />
               <Stack.Screen name="edit-profile" options={{ title: 'Edit profile' }} />
+              <Stack.Screen name="neet/index" options={{ title: 'NEET (UG)' }} />
+              <Stack.Screen name="neet/syllabus" options={{ title: 'My NEET syllabus' }} />
+              <Stack.Screen name="neet/test" options={{ title: 'NEET test' }} />
+              <Stack.Screen name="report-status/[attemptId]" options={{ title: 'Your report', gestureEnabled: false }} />
             </Stack.Protected>
 
             <Stack.Screen name="+not-found" options={{ title: 'Not found' }} />

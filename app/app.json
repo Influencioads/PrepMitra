@@ -2,7 +2,7 @@
   "expo": {
     "name": "PrepMithra",
     "slug": "prepmitra-ai",
-    "version": "1.0.0",
+    "version": "3",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "prepmitra",
@@ -11,7 +11,8 @@
     "ios": {
       "icon": "./assets/expo.icon",
       "supportsTablet": true,
-      "bundleIdentifier": "ai.prepmitra.app"
+      "bundleIdentifier": "ai.prepmitra.app",
+      "buildNumber": "3"
     },
     "android": {
       "package": "ai.prepmitra.app",
@@ -22,7 +23,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "softwareKeyboardLayoutMode": "resize",
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 3
     },
     "web": {
       "output": "single",
@@ -37,7 +39,8 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      "./plugins/withReleaseSigning"
     ],
     "experiments": {
       "typedRoutes": false,

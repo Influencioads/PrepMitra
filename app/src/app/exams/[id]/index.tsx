@@ -71,7 +71,7 @@ export default function ExamDetails() {
       <Card>
         <CardHeader title="Exam pattern" subtitle={`Full exam: ${exam.totalQuestions} questions · ${exam.totalMarks} marks · ${exam.durationMin} min`} />
         <View style={styles.facts}>
-          <Fact icon="time-outline" label="Demo duration" value={`${exam.demo.durationMin} min`} />
+          <Fact icon="time-outline" label="Duration" value={`${exam.demo.durationMin} min`} />
           <Fact icon="help-circle-outline" label="Demo questions" value={String(demoQs)} />
           <Fact icon="language-outline" label="Languages" value={String(exam.languages.length)} />
           <Fact icon="calculator-outline" label="Calculator" value={exam.calculatorAllowed ? 'Allowed' : 'No'} />
@@ -87,7 +87,7 @@ export default function ExamDetails() {
             <View style={styles.section}>
               <View style={styles.flex}>
                 <AppText variant="bodyStrong">{s.name}</AppText>
-                <AppText variant="caption">{s.questionCount} questions in the full exam · {exam.demo.questionsPerSection} in demo</AppText>
+                <AppText variant="caption">{s.questionCount} questions in the full exam</AppText>
               </View>
               <View style={styles.marks}>
                 <AppText variant="smallStrong" color={colors.success}>+{s.marksPerQuestion}</AppText>

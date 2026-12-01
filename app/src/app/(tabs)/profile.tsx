@@ -51,7 +51,7 @@ export default function Profile() {
     signOut();
   };
   const logout = () => {
-    const message = 'Your demo data stays on this device for the next time you log in.';
+    const message = 'You can log in again any time with your mobile number.';
     // Alert.alert is a no-op on react-native-web, so use the browser's confirm there.
     if (Platform.OS === 'web') {
       if (window.confirm(`Log out?\n\n${message}`)) doLogout();
