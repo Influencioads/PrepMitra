@@ -146,6 +146,14 @@ class Settings(BaseSettings):
         return codes
 
     @property
+    def shared_demo_phones(self) -> set[str]:
+        """+91 phones of the shared demo accounts: DEMO_LOGIN_PHONES entries without a code of their own
+        (an entry like 9000000009:482913 is a private login, e.g. the founder's, and is not a demo account)."""
+        if not self.demo_login_otp:
+            return set()
+        return {f"+91{e.strip()[-10:]}" for e in self.demo_login_phones.split(",") if e.strip() and ":" not in e}
+
+    @property
     def google_client_ids(self) -> list[str]:
         ids = [self.google_client_id] + self.google_extra_client_ids.split(",")
         return [i.strip() for i in ids if i.strip()]

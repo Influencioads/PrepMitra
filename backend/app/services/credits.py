@@ -10,6 +10,7 @@ from datetime import timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.core.errors import AppError
 from app.db import utcnow
 from app.models import CreditLedger, User
@@ -62,8 +63,19 @@ def balance(db: Session, user_id) -> dict:
     }
 
 
+def is_demo_user(user: User) -> bool:
+    """The shared demo numbers (DEMO_LOGIN_PHONES with the shared DEMO_LOGIN_OTP) use every test and interview free."""
+    return bool(user.phone) and user.phone in get_settings().shared_demo_phones
+
+
 def consume(db: Session, user: User, amount: int, reason: str, ref_id) -> CreditLedger:
-    """Deducts `amount` credits. Locks the user row so concurrent starts cannot double-spend (PostgreSQL)."""
+    """Deducts `amount` credits. Locks the user row so concurrent starts cannot double-spend (PostgreSQL).
+    Demo accounts are not charged: a zero row keeps the usual link from the attempt or interview to the ledger."""
+    if is_demo_user(user):
+        row = CreditLedger(user_id=user.id, delta=0, reason=reason, ref_id=str(ref_id))
+        db.add(row)
+        db.flush()
+        return row
     db.execute(select(User.id).where(User.id == user.id).with_for_update())
     grants = _open_grants(db, user.id)
     if sum(r for _, r in grants) < amount:

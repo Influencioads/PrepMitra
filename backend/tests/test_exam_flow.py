@@ -283,3 +283,34 @@ def test_three_reports_quarantine_a_question(client, catalog_seeded, db):
     assert client.post(f"/v1/questions/{qid}/reports", headers=users[0], json={"reason": "unclear"}).status_code == 409
     db.expire_all()
     assert db.get(Question, uuid.UUID(qid)).status == "quarantined"
+
+
+def test_demo_numbers_take_tests_free(client, catalog_seeded, monkeypatch):
+    """The shared demo numbers (DEMO_LOGIN_PHONES) never spend credits; other numbers still do."""
+    from app.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "demo_login_phones", "9876543212, 9000000009:482913")
+    monkeypatch.setattr(get_settings(), "demo_login_otp", "301640")
+    client.post("/v1/auth/otp/send", json={"phone": "9876543212"})
+    h = auth_headers(client.post("/v1/auth/otp/verify", json={"phone": "9876543212", "code": "301640"}).json())
+    complete_profile(client, h)
+    before = client.get("/v1/me/credits", headers=h).json()
+    # No credits at all, past the free trial, and still several full mocks in a row.
+    for _ in range(3):
+        r = _start(client, h, catalog_seeded["ibps-po-prelims"])
+        assert r.status_code == 201, r.text
+        client.post(f"/v1/attempts/{r.json()['id']}/submit", headers=h)
+    after = client.get("/v1/me/credits", headers=h).json()
+    assert after == before
+
+    from app.services import credits
+
+    with SessionLocal() as s:
+        from app.models import User
+        private = User(phone="+919000000009")
+        assert not credits.is_demo_user(private)  # a private login in the list (e.g. the founder) still pays
+
+    other = auth_headers(login(client, "9876500002"))
+    complete_profile(client, other)
+    r = _start(client, other, catalog_seeded["ibps-po-prelims"])
+    assert r.status_code == 402 and r.json()["error"]["code"] == "insufficient_credits"
